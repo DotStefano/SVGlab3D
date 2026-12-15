@@ -120,3 +120,6 @@ Visible: reproducir, clave de cámara, texto/imagen/audio, dividir, eliminar y e
 ## Interfaz por tareas
 
 El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas de la tarea: *Componer* (modelos y texto), *Cámara y zoom*, *Mover objetos 3D* o *Todas las herramientas*. Cada tarea muestra 3 pasos. En Escena, las opciones poco usadas (rejilla, ratón, atajos…) quedan en «Opciones avanzadas»; la línea de comandos se abre con la tecla `/`.
+
+## Historia por guion
+Tarea por defecto del editor: se escribe una lista de escenas (texto, estructura a enfocar, duración, etiqueta, viaje suave o corte) y «Generar vídeo» crea las claves de cámara, los subtítulos inferiores y las etiquetas «sigue esta estructura». El guion se guarda en el proyecto (`story`).
