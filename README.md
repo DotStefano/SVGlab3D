@@ -116,3 +116,7 @@ El zoom llega a 1/16× (alejar hasta ~500 unidades), el suelo mide 600 unidades 
 ## Barra del editor simplificada
 
 Visible: reproducir, clave de cámara, texto/imagen/audio, dividir, eliminar y exportar. «＋ Más» (lupa, forma, llamada, canales) y «⚙ Ajustes» (vídeo, vista y diseño) están plegados; se recuerda si los dejas abiertos.
+
+## Interfaz por tareas
+
+El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas de la tarea: *Componer* (modelos y texto), *Cámara y zoom*, *Mover objetos 3D* o *Todas las herramientas*. Cada tarea muestra 3 pasos. En Escena, las opciones poco usadas (rejilla, ratón, atajos…) quedan en «Opciones avanzadas»; la línea de comandos se abre con la tecla `/`.
