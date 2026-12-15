@@ -98,3 +98,9 @@ Nueve modelos procedurales independientes (grupo «Biblioteca 3D», ocultos por 
 ## Rejilla 3D
 
 En el panel de Escena y en la barra del editor de vídeo hay un selector «Rejilla 3D»: **Cubo 3D** (paredes y suelo cuadriculados con aristas), **Tres planos** (XY, XZ e YZ por el origen) o **Puntos 3D** (retícula de puntos), con paso de 2, 4 o 6 unidades. Es una ayuda de diseño: no aparece en miniaturas, exportaciones ni grabaciones.
+
+## Interfaz estilo PyMOL
+
+- **Botones por fila** (al pasar el ratón por la lista): ⌖ centrar, ◎ solo esta estructura (otro clic restaura) y selector de color (doble clic: color original).
+- **Línea de comandos** bajo el visor: `mostrar`, `ocultar`, `solo`, `centrar`, `color`, `opacidad`, `zoom`, `rejilla`, `ratón`, `vista` y `ayuda`. La selección admite nombre, parte del nombre, grupo o `todo`. Flecha arriba/abajo recorre el historial.
+- **Ratón**: selector «Estilo Blender / Estilo PyMOL» (en PyMOL: izquierdo gira, central desplaza, derecho hace zoom). Se recuerda entre sesiones.
