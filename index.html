@@ -57,7 +57,21 @@ button:hover{background:#1d3149}
 #galTop h2{margin:0 10px 0 0;font-size:16px;font-weight:600}
 #galTop .chip{background:#2b2b2b;border:1px solid #3d3d3d;border-radius:999px;padding:3px 12px;font-size:12px;color:#cfcfcf}
 #galTop .chip.on{background:#4772b3;border-color:#4772b3;color:#fff}
-#galGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:10px 18px 22px;align-content:start;grid-auto-rows:max-content}
+#galWrap{position:relative;flex:1;min-height:0;display:flex;align-items:center}
+#galGrid{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;display:flex;gap:16px;padding:14px 56px 22px;scroll-snap-type:x proximity;scroll-behavior:smooth;scrollbar-width:thin;align-items:flex-start}
+#galGrid .gc{flex:none;width:min(300px,70vw);scroll-snap-align:center}
+.arr{flex:none;width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1;background:#2b2b2bcc;border:1px solid #444;color:#ddd}
+#galWrap .arr{position:absolute;z-index:5;top:calc(50% - 19px)}#galPrev{left:10px}#galNext{right:10px}
+#galHint{padding:6px 18px 14px;font-size:12px;color:#8d8d8d}
+.gc .act{margin-top:8px}.gc .addv{font-size:12px;padding:4px 10px}
+.gc[draggable=true]{-webkit-user-drag:element}
+#view.dropping::after{content:'Suelta para añadir al vídeo';position:absolute;inset:8px;border:2px dashed #4772b3;border-radius:10px;background:rgba(71,114,179,.12);display:flex;align-items:center;justify-content:center;color:#cfe0ff;font-size:15px;pointer-events:none;z-index:25}
+#edcar{display:none;align-items:center;gap:6px;padding:6px 8px;background:#202020;border-bottom:1px solid #111}
+#ed.hascar #edcar{display:flex}#ed.hascar{height:392px}
+#edcarRow{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-behavior:smooth}
+#edcar .arr{width:26px;height:26px;font-size:17px}
+.gc.mini{flex:none;width:112px;border-radius:8px}.gc.mini .th{aspect-ratio:4/3}.gc.mini .bd{padding:4px 6px 6px}.gc.mini .nm{font-size:11px;gap:5px}.gc.mini .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc.mini .nm i{width:8px;height:8px}.gc.mini{cursor:grab}
+
 .gc{box-sizing:border-box;min-width:0;background:#242424;border:1px solid #333;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .gc:hover,.gc:focus-visible{transform:translateY(-3px);border-color:#4772b3;box-shadow:0 8px 22px rgba(0,0,0,.45);outline:0}
 .gc .th{flex:none;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(#3b3b3b,#222);display:flex;align-items:center;justify-content:center;color:#777;font-size:12px}
@@ -178,7 +192,7 @@ button{background:#3d3d3d;border-color:#161616;color:#e6e6e6}button:hover{backgr
   </div>
 </aside>
 <div id="view">
-  <div id="gal"><div id="galTop"><h2>Galería de modelos</h2></div><div id="galGrid"></div></div>
+  <div id="gal"><div id="galTop"><h2>Galería de modelos</h2></div><div id="galWrap"><button id="galPrev" class="arr" aria-label="Anterior">‹</button><div id="galGrid"></div><button id="galNext" class="arr" aria-label="Siguiente">›</button></div><div id="galHint">Desliza o usa las flechas. Arrastra una tarjeta al lienzo del editor de vídeo para añadirla como imagen.</div></div>
   <div id="hud"><b id="hvName">Perspectiva de usuario</b><div class="s" id="hvSub">(1) Colección | Célula animal</div></div>
   <div id="tip"></div>
   <div id="card"></div>
@@ -195,6 +209,7 @@ button{background:#3d3d3d;border-color:#161616;color:#e6e6e6}button:hover{backgr
   <canvas id="ovl"></canvas>
   <div id="edToast"></div>
   <div id="ed">
+    <div id="edcar"><button id="edcarPrev" class="arr" aria-label="Anterior">‹</button><div id="edcarRow"></div><button id="edcarNext" class="arr" aria-label="Siguiente">›</button></div>
     <div id="edbar">
       <button id="bPlay" class="pri" title="Reproducir / pausar (Espacio)"></button>
       <button id="bStop" title="Detener y volver al inicio"></button>
@@ -213,6 +228,7 @@ button{background:#3d3d3d;border-color:#161616;color:#e6e6e6}button:hover{backgr
       <label title="Zoom de la cámara 3D">Zoom 3D <input type="range" id="edZ3" min="-2" max="3" step="0.01" value="0" style="width:90px"><span id="edZ3v" style="min-width:34px">1×</span></label>
       <label title="Zoom de la línea temporal">Escala <input type="range" id="edZoom" min="20" max="200" value="80" style="width:80px"></label>
       <span class="sep"></span>
+      <label title="Bandeja de modelos para arrastrar al lienzo"><input type="checkbox" id="cCar" checked> Galería</label>
       <label title="Cuánto se suavizan los fundidos, la lupa y el zoom">Suavidad <input type="range" id="edSoft" min="0" max="100" value="70" style="width:70px"></label>
       <label>Estilo <select id="edStyle"><option value="academico">Académico</option><option value="divulgacion">Divulgación</option></select></label>
       <label>Fondo <select id="edTheme"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select></label>
@@ -939,7 +955,7 @@ function layoutMonitor(){
 }
 function setMode(on){
   ED.on=on;view.classList.toggle('editing',on);$('mScene').classList.toggle('on',!on);$('mEdit').classList.toggle('on',on);
-  if(on){$('edDur').value=ED.dur;renderTimeline();renderInspector();layoutMonitor();applyTheme();ED.needApply=true;}
+  if(on){$('ed').classList.toggle('hascar',$('cCar').checked);if($('cCar').checked)buildTray();$('edDur').value=ED.dur;renderTimeline();renderInspector();layoutMonitor();applyTheme();ED.needApply=true;}
   else{pause();setDim(null,0);refreshGlow();scene.fog.color.setHex(0x2f2f2f);overlay.visible=$('cGrid').checked;renderer.domElement.style.background='';[renderer.domElement,ovl].forEach(c=>{c.style.position='';c.style.width='';c.style.height='';c.style.left='';c.style.top='';});
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));resize();}
 }
@@ -947,38 +963,65 @@ $('mScene').addEventListener('click',()=>{if(GAL.on)closeGal();setMode(false);})
 
 // ---------- Galería ----------
 const GAL={thumbs:{},grp:'Todos',on:false};
-function makeThumb(st){
-  const key=st?st.id:'_all';if(GAL.thumbs[key])return GAL.thumbs[key];
+function makeThumb(st,png){
+  const key=(st?st.id:'_all')+(png?'.png':'');if(GAL.thumbs[key])return GAL.thumbs[key];
   const W=420,H=315,sv={pr:renderer.getPixelRatio(),w:renderer.domElement.width,h:renderer.domElement.height,asp:persp.aspect,pos:persp.position.clone(),q:persp.quaternion.clone(),zoom:persp.zoom,ov:overlay.visible,vis:Object.values(STRUCTS).map(x=>x.group.visible),glow:selected,fogc:scene.fog.color.getHex()};
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);persp.aspect=W/H;persp.zoom=1;persp.updateProjectionMatrix();overlay.visible=false;
   let c,d;if(st){const f=st.focus;world.updateMatrixWorld(true);c=world.localToWorld(V(f.c[0],f.c[1],f.c[2]));d=f.d*1.5;
     Object.values(STRUCTS).forEach(x=>{x.group.visible=x===st;});}
   else{c=V(0,0,0);d=31;Object.values(STRUCTS).forEach(x=>{x.group.visible=x.visible;});}
   const dir=V(0.28,0.3,1).normalize();persp.position.copy(c).addScaledVector(dir,d);persp.lookAt(c);persp.updateMatrixWorld(true);
-  scene.fog.color.setHex(0x2f2f2f);renderer.setClearColor(0x2a2a2a,1);renderer.render(scene,persp);
-  const url=renderer.domElement.toDataURL('image/jpeg',0.85);
+  scene.fog.color.setHex(0x2f2f2f);if(png)renderer.setClearColor(0,0);else renderer.setClearColor(0x2a2a2a,1);renderer.render(scene,persp);
+  const url=png?renderer.domElement.toDataURL('image/png'):renderer.domElement.toDataURL('image/jpeg',0.85);
   renderer.setClearColor(0,0);
   Object.values(STRUCTS).forEach((x,i)=>{x.group.visible=sv.vis[i];});overlay.visible=sv.ov;persp.position.copy(sv.pos);persp.quaternion.copy(sv.q);persp.zoom=sv.zoom;
-  renderer.setPixelRatio(sv.pr);resize();
+  renderer.setPixelRatio(sv.pr);scene.fog.color.setHex(sv.fogc);resize();
   GAL.thumbs[key]=url;return url;}
 let _galAll=null;function galItems(){if(!_galAll)_galAll={id:null,nombre:'Célula animal completa',grupo:'Todos',color:0x4772b3,resumen:'Vista general en corte con todas las estructuras: membrana, núcleo, endomembranas, orgánulos y citoesqueleto.'};
   return [_galAll].concat(CATALOG);}
+function modelCard(d,compact){
+  const b=document.createElement('div');b.className='gc'+(compact?' mini':'');b.tabIndex=0;b.setAttribute('role','button');b.draggable=true;b.dataset.model=d.id||'_all';
+  const hex='#'+(d.color||0x888888).toString(16).padStart(6,'0');
+  b.innerHTML='<div class="th">…</div><div class="bd"><div class="nm"><i style="background:'+hex+'"></i><span></span></div>'+(compact?'':'<div class="gp"></div><div class="rs"></div><div class="act"><button class="addv">+ Añadir al vídeo</button></div>')+'</div>';
+  b.querySelector('.nm span').textContent=d.nombre;
+  if(!compact){b.querySelector('.gp').textContent=d.id?d.grupo:'Modelo completo';b.querySelector('.rs').textContent=d.resumen||'';
+    b.querySelector('.addv').addEventListener('click',e=>{e.stopPropagation();addModelToVideo(d.id||null,null);});}
+  b.title='Arrastra al lienzo del vídeo para añadirlo como imagen';
+  b.addEventListener('dragstart',e=>{e.dataTransfer.setData('application/x-svglab-model',d.id||'_all');e.dataTransfer.setData('text/plain',d.nombre);e.dataTransfer.effectAllowed='copy';
+    const im=b.querySelector('img');if(im)try{e.dataTransfer.setDragImage(im,40,30);}catch(_){}});
+  b.addEventListener('click',()=>{if(compact){return;}closeGal();if(d.id){select(d.id,true);}else{select(null);frameAll();}});
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}});
+  return b;}
+function fillThumbs(root){
+  const cards=[...root.querySelectorAll('.gc')];let i=0;
+  (function next(){if(i>=cards.length)return;const b=cards[i++];if(!b.isConnected){requestAnimationFrame(next);return;}const id=b.dataset.model;
+    try{const url=makeThumb(id==='_all'?null:STRUCTS[id]);const th=b.querySelector('.th');th.textContent='';const im=new Image();im.alt='';im.draggable=false;im.src=url;th.appendChild(im);}catch(e){b.querySelector('.th').textContent='Sin vista previa';}
+    requestAnimationFrame(next);})();}
 function buildGallery(){
   const top=$('galTop');top.querySelectorAll('.chip').forEach(n=>n.remove());
   const grps=['Todos'].concat([...new Set(CATALOG.map(d=>d.grupo))]);
   grps.forEach(g=>{const b=document.createElement('button');b.className='chip'+(g===GAL.grp?' on':'');b.textContent=g;b.addEventListener('click',()=>{GAL.grp=g;buildGallery();});top.appendChild(b);});
   const grid=$('galGrid');grid.innerHTML='';
-  galItems().filter(d=>GAL.grp==='Todos'||d.grupo===GAL.grp).forEach(d=>{
-    const b=document.createElement('div');b.className='gc';b.tabIndex=0;b.setAttribute('role','button');b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}});
-    const hex='#'+(d.color||0x888888).toString(16).padStart(6,'0');
-    b.innerHTML='<div class="th">Cargando…</div><div class="bd"><div class="nm"><i style="background:'+hex+'"></i><span></span></div><div class="gp"></div><div class="rs"></div></div>';
-    b.querySelector('.nm span').textContent=d.nombre;b.querySelector('.gp').textContent=d.id?d.grupo:'Modelo completo';b.querySelector('.rs').textContent=d.resumen||'';
-    b.addEventListener('click',()=>{closeGal();if(d.id){select(d.id,true);}else{select(null);frameAll();}});
-    grid.appendChild(b);d._btn=b;});
-  // miniaturas reales del modelo, una por fotograma para no bloquear la página
-  const todo=galItems().filter(d=>d._btn&&d._btn.isConnected);let i=0;
-  (function next(){if(!GAL.on||i>=todo.length)return;const d=todo[i++];try{const url=makeThumb(d.id?STRUCTS[d.id]:null);const th=d._btn.querySelector('.th');th.textContent='';const im=new Image();im.alt=d.nombre;im.src=url;th.appendChild(im);}catch(e){console.error('thumb',d.nombre,e&&e.message);d._btn.querySelector('.th').textContent='Sin vista previa';}requestAnimationFrame(next);})();
-}
+  galItems().filter(d=>GAL.grp==='Todos'||d.grupo===GAL.grp).forEach(d=>grid.appendChild(modelCard(d,false)));
+  grid.scrollLeft=0;fillThumbs(grid);}
+function buildTray(){const tr=$('edcar');if(tr.dataset.built)return;tr.dataset.built='1';const row=$('edcarRow');galItems().forEach(d=>row.appendChild(modelCard(d,true)));fillThumbs(row);}
+function scrollCar(el,dir){el.scrollBy({left:dir*Math.max(240,el.clientWidth*0.8),behavior:'smooth'});}
+$('galPrev').addEventListener('click',()=>scrollCar($('galGrid'),-1));$('galNext').addEventListener('click',()=>scrollCar($('galGrid'),1));
+$('edcarPrev').addEventListener('click',()=>scrollCar($('edcarRow'),-1));$('edcarNext').addEventListener('click',()=>scrollCar($('edcarRow'),1));
+[$('galGrid'),$('edcarRow')].forEach(el=>el.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false}));
+// soltar un modelo sobre el lienzo del vídeo
+async function addModelToVideo(id,pos){
+  const st=id?STRUCTS[id]:null,d=id?CATALOG.find(x=>x.id===id):{nombre:'Célula animal completa'};
+  if(!ED.on)setMode(true);
+  const url=makeThumb(st,true),img=new Image();img.src=url;try{await img.decode();}catch(e){return;}
+  const tr=trackFor('img','Imagen'),c=mkImg(q05(ED.t),3,img,d.nombre);c.scale=32;if(pos){c.x=clampN(pos[0],8,92);c.y=clampN(pos[1],10,90);}
+  tr.clips.push(c);selectItem(tr,c);ED.needApply=true;toast('«'+d.nombre+'» añadido como imagen en el cabezal');}
+const hasModel=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('application/x-svglab-model');
+view.addEventListener('dragover',e=>{if(ED.on&&hasModel(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';view.classList.add('dropping');}});
+view.addEventListener('dragleave',e=>{if(e.target===view||!view.contains(e.relatedTarget))view.classList.remove('dropping');});
+view.addEventListener('drop',e=>{view.classList.remove('dropping');if(!ED.on||!hasModel(e))return;e.preventDefault();
+  const id=e.dataTransfer.getData('application/x-svglab-model'),[fx,fy]=toFrame(e);addModelToVideo(id==='_all'?null:id,[fx/ED.w*100,fy/ED.h*100]);});
+$('cCar').addEventListener('change',e=>{$('ed').classList.toggle('hascar',e.target.checked);if(e.target.checked)buildTray();layoutMonitor();ED.needApply=true;});
 function openGal(){if(ED.on)setMode(false);GAL.on=true;view.classList.add('gallery');['mScene','mEdit'].forEach(i=>$(i).classList.remove('on'));$('mGal').classList.add('on');buildGallery();}
 function closeGal(){GAL.on=false;view.classList.remove('gallery');$('mGal').classList.remove('on');$('mScene').classList.add('on');resize();}
 $('mGal').addEventListener('click',()=>GAL.on?closeGal():openGal());
