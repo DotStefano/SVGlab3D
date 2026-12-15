@@ -2689,7 +2689,7 @@ function renderSide(){
 
 // ===================== Herramienta de ruta (botón 🛤 Ruta) =====================
 (function(){
-  const RT={on:false,sid:null,h:0};
+  const RT={on:false,sid:null,h:0,plane:'vista'};
   const R=tr=>{if(!tr.route)tr.route={pts:[],speed:3,dir:'ida',repeat:1,follow:true,yaw0:0,ease:'suave',t0:0};return tr.route;};
   const panel=mk('div','');panel.id='rtool';panel.style.display='none';view.appendChild(panel);
   const btn=mk('button','tog','🛤 Ruta');btn.id='bRoute';btn.title='Herramienta de ruta: haz clic en el monitor para dibujar el recorrido de un objeto';
@@ -2712,7 +2712,8 @@ function renderSide(){
     panel.appendChild(mk('p','rtp','<b>Clic</b> en el monitor = nuevo punto · <b>clic en un punto</b> = parada (0→1→2→3 s) · <b>Alt + arrastrar</b> = girar la vista · <b>Esc</b> = cerrar'));
     const num=(lab,val,step,cb)=>{const l=mk('label','',lab);const i=document.createElement('input');i.type='number';i.step=step;i.value=val;i.addEventListener('change',()=>cb(parseFloat(i.value)));l.appendChild(i);return l;};
     const g=mk('div','rtg');
-    g.appendChild(num('Altura',RT.h,0.5,v=>{RT.h=isNaN(v)?0:v;}));
+    {const lp=mk('label','','Dibujar sobre');const ps=document.createElement('select');[['vista','La pantalla (lo que ves)'],['suelo','El suelo (horizontal)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ps.appendChild(o);});ps.value=RT.plane;ps.addEventListener('change',()=>{RT.plane=ps.value;draw();});lp.appendChild(ps);lp.style.gridColumn='1/-1';g.appendChild(lp);}
+    if(RT.plane==='suelo')g.appendChild(num('Altura',RT.h,0.5,v=>{RT.h=isNaN(v)?0:v;}));
     if(st){const r=R(actTrack(st,true));
       g.appendChild(num('Velocidad',r.speed,0.5,v=>{r.speed=Math.max(0.1,isNaN(v)?3:v);changed();}));
       g.appendChild(num('Repetir ×',r.repeat||1,1,v=>{r.repeat=Math.max(1,Math.min(20,Math.round(v)||1));changed();}));
@@ -2738,7 +2739,9 @@ function renderSide(){
     // ¿clic sobre un punto existente? → parada
     for(let i=0;i<rt.pts.length;i++){const p=rt.pts[i],w3=world.localToWorld(V(st.C.x+p.x,st.C.y+p.y,st.C.z+p.z)).project(camera);
       const sx=(w3.x+1)/2*q.r.width+q.r.left,sy=(1-w3.y)/2*q.r.height+q.r.top;if(Math.hypot(sx-e.clientX,sy-e.clientY)<14){p.wait=((p.wait||0)+1)%4;changed();return;}}
-    ray.setFromCamera(q.v,camera);const pl=new THREE.Plane(V(0,1,0),-(st.C.y+RT.h)).applyMatrix4(world.matrixWorld);
+    ray.setFromCamera(q.v,camera);let pl;
+    if(RT.plane==='vista'){const lp=rt.pts.length?rt.pts[rt.pts.length-1]:null,ref=world.localToWorld(lp?V(st.C.x+lp.x,st.C.y+lp.y,st.C.z+lp.z):V(st.C.x+st.ed.dx,st.C.y+st.ed.dy,st.C.z+st.ed.dz));pl=new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),ref);}
+    else pl=new THREE.Plane(V(0,1,0),-(st.C.y+RT.h)).applyMatrix4(world.matrixWorld);
     let hit=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,hit)||hit.distanceTo(camera.position)>400){const n=camera.getWorldDirection(new THREE.Vector3());hit=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n,controls.target),hit))return;}
     const l=world.worldToLocal(hit.clone()),f2=x=>Math.round(x*100)/100;
     rt.pts.push({x:f2(l.x-st.C.x),y:f2(l.y-st.C.y),z:f2(l.z-st.C.z),wait:0,sp:1});
@@ -2893,9 +2896,11 @@ function renderSide(){
       b.addEventListener('click',()=>{if(ED.view!==c.id)openCell(c.id);});strip.appendChild(b);});
     const a=mk('button','ctab add','＋ Escena');a.title='Nueva escena con la vista actual';a.addEventListener('click',()=>newCell());strip.appendChild(a);
     if(ED.on)layoutMonitor();}
+  function tabsLite(){const tot=ED.cells.reduce((s,c)=>s+(c.id===ED.view?ED.dur:c.dur),0);const g=strip.querySelector('.glob small');if(g)g.textContent=tot.toFixed(1)+' s';
+    const bs=[...strip.querySelectorAll('.ctab:not(.glob):not(.add)')];ED.cells.forEach((c,i)=>{const sm=bs[i]&&bs[i].querySelector('small');if(sm)sm.textContent=(c.id===ED.view?ED.dur:c.dur).toFixed(1)+' s';});}
   // ---- fila «Escenas» en la línea de tiempo del vídeo completo ----
   const _rt=renderTimeline;
-  renderTimeline=function(){_rt();if(!isG())return;const inner=$('edinner'),ru=inner.querySelector('.trk.ruler');if(!ru)return;
+  renderTimeline=function(){_rt();try{tabsLite();}catch(e){}if(!isG())return;const inner=$('edinner'),ru=inner.querySelector('.trk.ruler');if(!ru)return;
     const row=mk('div','trk cellrow'),h=mk('div','th','<span class="ti" style="background:#8fb3ff"></span><span class="nm">Escenas</span>'),lane=mk('div','tl');lane.style.width=(Math.ceil(ED.dur*ED.pps)+120)+'px';
     let O=0;ED.cells.forEach((c,i)=>{const b=mk('div','cblk');b.style.left=(O*ED.pps)+'px';b.style.width=Math.max(8,c.dur*ED.pps-2)+'px';b.innerHTML=(c.thumb?'<img src="'+c.thumb+'">':'')+'<span>'+(i+1)+' · '+String(c.name).replace(/</g,'&lt;')+'</span>';b.title='Doble clic: abrir «'+c.name+'»';
       const o0=O;b.addEventListener('dblclick',()=>openCell(c.id,0));b.addEventListener('click',()=>{seek(o0);});lane.appendChild(b);O+=c.dur;});

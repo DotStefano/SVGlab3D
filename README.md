@@ -125,7 +125,7 @@ El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas
 Los modos de trabajo del editor son una fila de 5 botones (Escenas, Lienzo, Cámara, Mover, Todo). La ayuda «¿Cómo se usa?» se pliega y recuerda si ya se leyó. En Escenas y Lienzo la línea de tiempo oculta los canales vacíos (se pueden mostrar con un clic).
 
 ## Herramienta de ruta (🛤 Ruta)
-Botón en la barra del editor. Se elige el objeto y se hace clic en el monitor para marcar puntos sobre un plano horizontal (altura ajustable). Clic sobre un punto = parada de 1, 2 o 3 s. Velocidad, dirección (ida, vuelta, ida y vuelta), repeticiones, ritmo y orientación. El movimiento se regenera con cada cambio. Alt + arrastrar gira la vista; Esc cierra.
+Botón en la barra del editor. Se elige el objeto y se hace clic en el monitor: por defecto los puntos quedan justo donde se hace clic (plano de la pantalla, a la profundidad del objeto); opcionalmente sobre el suelo horizontal con altura ajustable. Clic sobre un punto = parada de 1, 2 o 3 s. Velocidad, dirección (ida, vuelta, ida y vuelta), repeticiones, ritmo y orientación. El movimiento se regenera con cada cambio. Alt + arrastrar gira la vista; Esc cierra.
 
 ## Importar
 Formatos: PDB, PQR, mmCIF, SDF/MOL, MOL2, XYZ, GLB/GLTF, OBJ, STL, PLY y DAE (Collada). Descarga directa desde RCSB PDB, AlphaFold DB, PubChem o un enlace. PyMOL: exportar con `save modelo.pdb` o `save modelo.dae` / `.stl` (las sesiones .pse no se pueden leer). También se pueden soltar archivos sobre la vista 3D.
