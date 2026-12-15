@@ -123,3 +123,6 @@ El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas
 
 ## Historia por guion
 Tarea por defecto del editor: se escribe una lista de escenas (texto, estructura a enfocar, duración, etiqueta, viaje suave o corte) y «Generar vídeo» crea las claves de cámara, los subtítulos inferiores y las etiquetas «sigue esta estructura». El guion se guarda en el proyecto (`story`).
+
+## UX compacta
+Los modos de trabajo del editor son una fila de 5 botones (Guion, Lienzo, Cámara, Mover, Todo). La ayuda «¿Cómo se usa?» se pliega y recuerda si ya se leyó. En el guion, el botón «▶ Generar y reproducir» queda fijo abajo y reproduce el vídeo al generarlo. En Guion y Lienzo la línea de tiempo oculta los canales vacíos (se pueden mostrar con un clic).
