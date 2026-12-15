@@ -2026,7 +2026,27 @@ function renderSide(){
     const a0=0,a1=turns*Math.PI*2,t0=V(-Math.sin(a0),0,Math.cos(a0)),t1=V(-Math.sin(a1),0,Math.cos(a1));
     const full=[pts[0].clone().addScaledVector(t0,-2.2),pts[0].clone().addScaledVector(t0,-1.1)].concat(pts,[pts[n].clone().addScaledVector(t1,1.1),pts[n].clone().addScaledVector(t1,2.2)]);
     G.add(tube(full,0.14,M(0xf2e6c9,{rough:.4}),false,220));G.rotation.x=0.5;G.scale.setScalar(1.25);}
+  // ---- Gradilla con tubos de ensayo ----
+  function bGrad(st,G){const cols=6,rows=2,sp=0.72,W=cols*sp+0.5,D=rows*sp+0.5,yT=0.55,yB=-1.15,Lt=3.0,r=0.26;
+    const plate=(y,holeR)=>{const sh=new THREE.Shape();sh.moveTo(-W/2,-D/2);sh.lineTo(W/2,-D/2);sh.lineTo(W/2,D/2);sh.lineTo(-W/2,D/2);sh.closePath();
+      for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const h=new THREE.Path();h.absarc((i-(cols-1)/2)*sp,(j-(rows-1)/2)*sp,holeR,0,Math.PI*2,true);sh.holes.push(h);}
+      const g=new THREE.ExtrudeGeometry(sh,{depth:0.12,bevelEnabled:false,curveSegments:16});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,M(0x5aa6c9,{rough:.45}));m.position.y=y;G.add(m);};
+    plate(yT,r+0.05);plate(yB,r*0.55);
+    const pm=M(0x4a93b8,{rough:.5});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,yT-yB+0.12,10),pm);c.position.set(a*(W/2-0.07),(yT+yB)/2+0.06,b*(D/2-0.07));G.add(c);});
+    const glass=[],fill=[];for(let i=0;i<=8;i++){const a=Math.PI/2*i/8;glass.push(new THREE.Vector2(Math.sin(a)*r,-Lt/2+r-Math.cos(a)*r));}glass.push(new THREE.Vector2(r,Lt/2));
+    const gG=new THREE.LatheGeometry(glass,20);
+    const liquid=[0xd24a4a,0xf2c14e,0x5cc28a,0x4a90d9,0xb06ad9,0xe8e0c8],caps=[0xd24a4a,0x4a90d9,0xf2c14e,0x5cc28a,0xffffff,0xb06ad9];
+    const gm=M(0xdff1f7,{opacity:0.28,rough:.1});
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const k=i+j*cols;if((i*3+j*5)%7===6)continue;
+      const x=(i-(cols-1)/2)*sp,z=(j-(rows-1)/2)*sp,y0=yT+0.06-Lt/2+r*0.55+ -0.0,t=new THREE.Group();t.position.set(x,yB+0.14+Lt/2,z);t.rotation.set((rnd()-.5)*0.03,0,(rnd()-.5)*0.03);
+      t.add(new THREE.Mesh(gG,gm));
+      const h=0.35+rnd()*0.3,Lf=Lt*h,fp=[];fp.push(new THREE.Vector2(0,-Lt/2+0.001));for(let q=1;q<=8;q++){const a=Math.PI/2*q/8;fp.push(new THREE.Vector2(Math.sin(a)*(r-0.03),-Lt/2+r-Math.cos(a)*(r-0.03)));}fp.push(new THREE.Vector2(r-0.03,-Lt/2+Lf));fp.push(new THREE.Vector2(0,-Lt/2+Lf));
+      if(k%5!==4){t.add(new THREE.Mesh(new THREE.LatheGeometry(fp,20),M(liquid[k%6],{opacity:0.85,rough:.25})));}
+      if(k%3!==2){const cp=new THREE.Mesh(new THREE.CylinderGeometry(r+0.03,r+0.03,0.22,16),M(caps[(k*5)%6],{rough:.5}));cp.position.y=Lt/2+0.05;t.add(cp);}
+      G.add(t);}
+    G.position.y+=0.2;G.rotation.y=-0.45;G.rotation.x=0.18;}
   const LIB=[
+   {id:'lib_gradilla',n:'Gradilla con tubos de ensayo',f:bGrad,c:0x5aa6c9,r:'Soporte de laboratorio con tubos de ensayo de vidrio, algunos con muestra de distinto color y tapón.',fn:['Mantiene los tubos verticales y ordenados','Facilita transportar y etiquetar muestras'],d:[['Capacidad','12 tubos (6 × 2)'],['Material','Plástico/vidrio (esquemático)']]},
    {id:'lib_adn',n:'ADN (doble hélice)',f:bADN,c:0x4a90d9,r:'Doble hélice de ADN con las cuatro bases nitrogenadas: A–T y G–C unidas por puentes de hidrógeno.',fn:['Almacena la información genética','Se replica y se transcribe a ARN'],d:[['Diámetro','≈ 2 nm'],['Vuelta de hélice','3,4 nm · 10,5 pares de bases'],['Entre pares','0,34 nm']]},
    {id:'lib_nucleosoma',n:'Nucleosoma',f:bNuc,c:0xe0a040,r:'Unidad básica de la cromatina: ADN enrollado alrededor de un octámero de histonas.',fn:['Empaqueta el ADN en el núcleo','Regula el acceso a los genes'],d:[['ADN enrollado','147 pb · 1,67 vueltas'],['Histonas','H2A, H2B, H3 y H4 (×2)'],['Diámetro','≈ 11 nm']]},
    {id:'lib_cromosoma',n:'Cromosoma metafásico',f:bChr,c:0x7a5bd0,r:'Dos cromátidas hermanas unidas por el centrómero, con los cinetocoros a cada lado.',fn:['Reparte el material genético en la división celular','Los cinetocoros anclan los microtúbulos del huso'],d:[['Cromátidas','2 (idénticas)'],['Estado','Metafase (máxima condensación)']]},

@@ -93,4 +93,4 @@ En el editor de vídeo, la sección **Escena 3D** del panel izquierdo permite mo
 
 ## Biblioteca 3D
 
-Ocho modelos procedurales independientes (grupo «Biblioteca 3D», ocultos por defecto; se activan con su casilla en la lista): ADN (doble hélice), nucleosoma, cromosoma metafásico, ATP sintasa, anticuerpo IgG, virus envuelto, bacteria y eritrocitos. Están colocados en una fila bajo la célula, se pueden mover, teñir, copiar, animar y exportar como cualquier otra estructura, y «Mostrar todo» no los activa.
+Nueve modelos procedurales independientes (grupo «Biblioteca 3D», ocultos por defecto; se activan con su casilla en la lista): gradilla con tubos de ensayo, ADN (doble hélice), nucleosoma, cromosoma metafásico, ATP sintasa, anticuerpo IgG, virus envuelto, bacteria y eritrocitos. Están colocados en una fila bajo la célula, se pueden mover, teñir, copiar, animar y exportar como cualquier otra estructura, y «Mostrar todo» no los activa.
