@@ -76,3 +76,7 @@ Selecciona una estructura y abre **Editar modelo** en su tarjeta.
 - **Importar** (botón o arrastrar al visor): PDB, mmCIF, SDF/MOL (V2000), XYZ, GLB/GLTF y OBJ. Moléculas en esferas vdW, bolas y varillas o esqueleto Cα; color por elemento, cadena o arcoíris. Los archivos se leen en local; no se sube nada.
 - **Exportar GLB**: la estructura seleccionada o la célula visible (las instancias repetidas se simplifican si el archivo sería enorme).
 - **Guardar / Abrir proyecto** (`.svglab3d.json`): ediciones, parámetros, modelos importados, editor de vídeo (pistas, imágenes) y cámara. El audio no se incluye.
+
+## Editor de vídeo: panel izquierdo
+
+En el editor, el panel izquierdo pasa a ser un panel de trabajo: modelos con vista previa (un clic los añade al lienzo, a la derecha de la célula, y el cabezal salta para que se vean al instante; también se pueden arrastrar), botones rápidos de texto, forma, llamada y lupa, y la lista de capas con miniatura, ordenada de delante (arriba) a atrás. En la vista de escena, la lista de estructuras muestra una miniatura de cada una.
