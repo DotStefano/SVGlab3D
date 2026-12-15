@@ -712,40 +712,44 @@ function lupaSrc(c,w,h){const an=ANCHOR[c.sid],st=STRUCTS[c.sid];if(!an||!st||!s
   _pv.set(an[0],an[1],an[2]);world.localToWorld(_pv);_pv.project(camera);if(_pv.z>1||_pv.z<-1)return null;
   return{x:(_pv.x*0.5+0.5)*w+c.ox/100*w,y:(-_pv.y*0.5+0.5)*h+c.oy/100*h};}
 function activeLup(t){const L=[];ED.tracks.forEach(tr=>{if(tr.type!=='lup'||tr.mute)return;tr.clips.forEach(c=>{if(t>=c.start&&t<c.start+c.dur)L.push(c);});});return L;}
-// geometría de la burbuja en el instante t (en la forma «burbuja» crece hasta llenar la vista)
-function lupaGeom(c,w,h,t){const p=lupaP(c,t),m=c.mode==='burbuja'?p:0,Rf=Math.hypot(w,h)/2*1.03,R0=c.r/100*h,e=(a,b)=>a+(b-a)*m;
-  return{p,cx:e(c.cx/100*w,w/2),cy:e(c.cy/100*h,h/2),R:e(R0,Rf)};}
+// Modo «viaje»: la cámara avanza hacia la lupa. Toda la imagen (escena + lupa) se amplía con una semejanza
+// de escala S sobre un pivote P elegido para que el centro de la lupa acabe en el centro de la pantalla y la lupa la llene.
+function viaje(c,w,h,t){const p=lupaP(c,t),R0=c.r/100*h,Rf=Math.hypot(w,h)/2*1.03,Z=Math.max(1.5,Rf/R0),S=Math.pow(Z,p),
+  x0=c.cx/100*w,y0=c.cy/100*h,k=1-Z;return{p,Z,S,R0,x0,y0,Px:(w/2-Z*x0)/k,Py:(h/2-Z*y0)/k};}
 function renderLupas(w,h,t){
   const L=activeLup(t);if(!L.length)return;
   L.forEach(c=>{c._ok=false;c._sp=null;const sp=lupaSrc(c,w,h);if(!sp)return;c._sp=sp;
-    if(c.mode==='burbuja'&&lupaP(c,t)>=0.999)return;          // ya llena la vista: se muestra el encuadre ampliado
-    const m=Math.max(1.1,c.mag),vw=w/m,vh=h/m;
-    camera.setViewOffset(w,h,sp.x-vw/2,sp.y-vh/2,vw,vh);renderer.render(scene,camera);
+    let me=Math.max(1.1,c.mag);
+    if(c.mode==='burbuja'){const v=viaje(c,w,h,t);if(v.p>=0.999||v.p<=0.001&&false)return;me*=v.S;}
+    const vw=w/me,vh=h/me;camera.setViewOffset(w,h,sp.x-vw/2,sp.y-vh/2,vw,vh);renderer.render(scene,camera);
     if(!c._cv||c._cv.width!==w||c._cv.height!==h){c._cv=document.createElement('canvas');c._cv.width=w;c._cv.height=h;}
     const g=c._cv.getContext('2d');paintBg(g,w,h);g.drawImage(renderer.domElement,0,0,w,h);c._ok=true;});
   camera.clearViewOffset();}
 let _holdView=false;
 function applyHoldView(w,h,t){_holdView=false;
-  for(const c of activeLup(t)){if(c.mode!=='burbuja'||!c._sp||lupaP(c,t)<0.999)continue;const m=Math.max(1.1,c.mag),vw=w/m,vh=h/m;
-    camera.setViewOffset(w,h,c._sp.x-vw/2,c._sp.y-vh/2,vw,vh);_holdView=true;return;}}
+  for(const c of activeLup(t)){if(c.mode!=='burbuja'||!c._sp)continue;const v=viaje(c,w,h,t);if(v.p<=0.001)continue;
+    if(v.p>=0.999){const me=Math.max(1.1,c.mag)*v.Z,vw=w/me,vh=h/me;camera.setViewOffset(w,h,c._sp.x-vw/2,c._sp.y-vh/2,vw,vh);}
+    else camera.setViewOffset(w,h,v.Px*(1-1/v.S),v.Py*(1-1/v.S),w/v.S,h/v.S);
+    _holdView=true;return;}}
 function endHoldView(){if(_holdView){camera.clearViewOffset();_holdView=false;}}
 function drawLupa(g,c,w,h,a){
-  if(!c._ok||!c._cv)return;const sp=c._sp;if(!sp)return;const G=lupaGeom(c,w,h,ED.t),R=G.R,cx=G.cx,cy=G.cy,m=Math.max(1.1,c.mag),sr=c.r/100*h/m,px=h*0.006;
-  if(c.mode==='camara'){const u=(ED.t-c.start)/c.dur;if(u>=0.45)return;const k=clampN((G.p-0.55)/0.4,0,1);a*=1-k*k*(3-2*k);if(a<=0.01)return;}
-  const grow=c.mode==='burbuja'?G.p:0;
-  g.save();g.globalAlpha=a;
-  const dx=cx-sp.x,dy=cy-sp.y,d=Math.hypot(dx,dy);
-  if(grow<0.9){g.globalAlpha=a*(1-grow);
-    if(d>R+sr){const base=Math.atan2(dy,dx),ang=Math.asin(R/d),tl=Math.sqrt(d*d-R*R);
-      g.setLineDash([px*1.1,px*2.6]);g.lineCap='round';
-      [['rgba(0,0,0,.55)',px*2.2],[c.color,px*1.3]].forEach(([col,lw])=>{g.strokeStyle=col;g.lineWidth=lw;
-        [base-ang,base+ang].forEach(b=>{g.beginPath();g.moveTo(sp.x,sp.y);g.lineTo(sp.x+tl*Math.cos(b),sp.y+tl*Math.sin(b));g.stroke();});});
-      g.setLineDash([]);}
-    g.lineWidth=px*2.2;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(sp.x,sp.y,sr,0,6.2832);g.stroke();g.lineWidth=px*1.3;g.strokeStyle=c.color;g.stroke();
-    g.globalAlpha=a;}
-  g.save();g.beginPath();g.arc(cx,cy,R,0,6.2832);g.clip();g.drawImage(c._cv,cx-w/2,cy-h/2,w,h);g.restore();
-  if(grow<0.97){g.globalAlpha=a*(1-grow);g.beginPath();g.arc(cx,cy,R,0,6.2832);g.lineWidth=px*3.4;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();g.lineWidth=px*1.9;g.strokeStyle=c.color;g.stroke();}
-  g.restore();}
+  if(!c._ok||!c._cv)return;const sp0=c._sp;if(!sp0)return;const m=Math.max(1.1,c.mag),px=h*0.006;
+  let cx=c.cx/100*w,cy=c.cy/100*h,R=c.r/100*h,sr=R/m,sx=sp0.x,sy=sp0.y,fade=1;
+  if(c.mode==='burbuja'){const v=viaje(c,w,h,ED.t);if(v.p>=0.999)return;
+    cx=v.Px+v.S*(v.x0-v.Px);cy=v.Py+v.S*(v.y0-v.Py);R*=v.S;sr*=v.S;sx=v.Px+v.S*(sx-v.Px);sy=v.Py+v.S*(sy-v.Py);const k=clampN((v.p-0.6)/0.4,0,1);fade=1-k*k*(3-2*k);}
+  else if(c.mode==='camara'){const u=(ED.t-c.start)/c.dur;if(u>=0.45)return;const k=clampN((lupaP(c,ED.t)-0.55)/0.4,0,1);fade=1-k*k*(3-2*k);}
+  if(fade*a<=0.01)return;
+  g.save();g.globalAlpha=a*fade;
+  const dx=cx-sx,dy=cy-sy,d=Math.hypot(dx,dy);
+  if(d>R+sr){const base=Math.atan2(dy,dx),ang=Math.asin(R/d),tl=Math.sqrt(d*d-R*R);
+    g.setLineDash([px*1.1,px*2.6]);g.lineCap='round';
+    [['rgba(0,0,0,.55)',px*2.2],[c.color,px*1.3]].forEach(([col,lw])=>{g.strokeStyle=col;g.lineWidth=lw;
+      [base-ang,base+ang].forEach(b=>{g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+tl*Math.cos(b),sy+tl*Math.sin(b));g.stroke();});});
+    g.setLineDash([]);}
+  g.lineWidth=px*2.2;g.strokeStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(sx,sy,sr,0,6.2832);g.stroke();g.lineWidth=px*1.3;g.strokeStyle=c.color;g.stroke();
+  g.restore();
+  g.save();g.globalAlpha=a;g.beginPath();g.arc(cx,cy,R,0,6.2832);g.clip();g.drawImage(c._cv,cx-w/2,cy-h/2,w,h);g.restore();
+  g.save();g.globalAlpha=a*fade;g.beginPath();g.arc(cx,cy,R,0,6.2832);g.lineWidth=px*3.4;g.strokeStyle='rgba(0,0,0,.6)';g.stroke();g.lineWidth=px*1.9;g.strokeStyle=c.color;g.stroke();g.restore();}
 function drawCal(g,c,w,h,a){
   const st=STRUCTS[c.sid],an=ANCHOR[c.sid];if(!st||!an||!st.visible)return;
   _pv.set(an[0],an[1],an[2]);world.localToWorld(_pv);_pv.project(camera);if(_pv.z>1||_pv.z<-1)return;
@@ -888,7 +892,7 @@ function renderInspector(){
     f('Posición X (%)','range','x',{min:0,max:100,step:0.5});f('Posición Y (%)','range','y',{min:0,max:100,step:0.5});timing();}
   else if(tr.type==='lup'){f('Estructura a ampliar','select','sid',{options:CATALOG.map(d=>[d.id,d.nombre])});f('Aumento (×)','range','mag',{min:1.5,max:10,step:0.1});
     f('Lupa ← → (%)','range','cx',{min:0,max:100,step:0.5});f('Lupa ↑ ↓ (%)','range','cy',{min:0,max:100,step:0.5});f('Radio (% del alto)','range','r',{min:8,max:42,step:0.5});
-    f('Ajustar origen ← → (%)','range','ox',{min:-30,max:30,step:0.5});f('Ajustar origen ↑ ↓ (%)','range','oy',{min:-30,max:30,step:0.5});f('Color','color','color');f('Zoom','select','mode',{options:[['camara','La cámara se acerca a la estructura'],['burbuja','La burbuja se agranda hasta llenar la vista'],['ninguno','Solo la lupa (sin zoom)']]});f('Volver a la vista anterior al terminar','checkbox','back');f('Distancia final (solo cámara)','range','dist',{min:3,max:25,step:0.5});timing();}
+    f('Ajustar origen ← → (%)','range','ox',{min:-30,max:30,step:0.5});f('Ajustar origen ↑ ↓ (%)','range','oy',{min:-30,max:30,step:0.5});f('Color','color','color');f('Zoom','select','mode',{options:[['camara','La cámara se acerca a la estructura'],['burbuja','Viajar hacia la lupa hasta llenar la pantalla'],['ninguno','Solo la lupa (sin zoom)']]});f('Volver a la vista anterior al terminar','checkbox','back');f('Distancia final (solo cámara)','range','dist',{min:3,max:25,step:0.5});timing();}
   else if(tr.type==='cal'){f('Estructura','select','sid',{options:CATALOG.map(d=>[d.id,d.nombre])});f('Texto','textarea','text');
     f('Tamaño (% del alto)','range','size',{min:2,max:12,step:0.2});f('Etiqueta ← → (%)','range','dx',{min:-60,max:60,step:0.5});f('Etiqueta ↑ ↓ (%)','range','dy',{min:-50,max:50,step:0.5});
     f('Color (vacío = el de la estructura)','color','color');f('Caja','checkbox','box');f('Punto en la estructura','checkbox','dot');timing();
