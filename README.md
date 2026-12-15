@@ -21,7 +21,7 @@ Línea temporal con canales independientes de **cámara 3D, imagen, texto y audi
 
 - **Cámara 3D:** mueve la vista en el monitor y pulsa «Clave de cámara» (K). Entre claves la cámara se interpola con suavizado. Cada clave guarda también el corte, la estructura resaltada y las capas visibles.
 - **Llamadas a estructuras:** «+ Llamada» añade una etiqueta con línea y punto hacia una estructura (elige cuál en el inspector; por defecto, la seleccionada). La etiqueta sigue a la estructura mientras la cámara se mueve; ajusta su posición, tamaño y color en el inspector.
-- **Lupa de ampliación:** «+ Lupa» añade un círculo que amplía una estructura (de 1,5× a 10×), unido con líneas de puntos al punto de origen. La ampliación se vuelve a renderizar, así que conserva la nitidez. Se ajustan aumento, posición, radio y color en el inspector.
+- **Lupa de ampliación:** «+ Lupa» añade un círculo que amplía una estructura (de 1,5× a 10×), unido con líneas de puntos al punto de origen. La ampliación se vuelve a renderizar, así que conserva la nitidez. Por defecto **la cámara se acerca a la estructura** mientras la lupa se desvanece, y vuelve a la vista anterior al terminar el clip (ambas opciones se pueden desactivar). Se ajustan aumento, posición, radio, color y distancia final en el inspector.
 - **Zoom global:** deslizador bajo el gizmo (y «Zoom 3D» en la barra del editor); doble clic lo devuelve a 1×.
 - **Clips** (imagen, texto, audio): arrastra para mover, tira de los bordes para recortar, S para dividir en el cabezal, Supr para eliminar. Imágenes y audio se pueden soltar sobre la línea temporal.
 - **Ajustes:** duración (hasta 300 s), fps (10-30) y tamaño (de 480×480 a 1280×720, también vertical).

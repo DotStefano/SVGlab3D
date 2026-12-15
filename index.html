@@ -642,7 +642,8 @@ function mkText(start,dur,text,o){return Object.assign({id:uid(),start,dur,text,
 const ANCHOR={membrana:[-7.1,7.1,0],nucleo:[-1.5,1.5,-0.5],rer:[-6.4,2.8,-1.2],rel:[-6.8,-2.2,-1.6],golgi:[4.1,-1.2,-2.3],mitocondrias:[2.2,-5.6,-1.2],lisosomas:[6.8,-4.8,-1],vesiculas:[6.9,-1,-2],ribosomas:[7.4,1.9,-0.4],centrosoma:[1.6,4,-1.8],microtubulos:[4.5,5.5,-2],microfilamentos:[9,-4,-1]};
 const nameOf=id=>{const d=CATALOG.find(x=>x.id===id);return d?d.nombre:id;};
 function mkCal(start,dur,sid,text,o){return Object.assign({id:uid(),start,dur,sid,text:text||nameOf(sid),size:4.2,dx:18,dy:-18,color:'',box:true,dot:true,fadeIn:0.3,fadeOut:0.3},o||{});}
-function mkLup(start,dur,sid,o){return Object.assign({id:uid(),start,dur,sid,mag:3,cx:78,cy:30,r:21,ox:0,oy:0,color:'#ffffff',fadeIn:0.4,fadeOut:0.4},o||{});}
+function mkLup(start,dur,sid,o){const d=CATALOG.find(x=>x.id===sid),fd=d&&d.focus?d.focus.d:20;return Object.assign({id:uid(),start,dur,sid,mag:3,cx:78,cy:30,r:21,ox:0,oy:0,color:'#ffffff',fadeIn:0.4,fadeOut:0.4,fly:true,back:true,dist:Math.round(clampN(fd*0.7,6,14))},o||{});}
+function lupaP(c,t){if(!c.fly)return 0;const u=clampN((t-c.start)/c.dur,0,1),fi=0.45,fo=c.back?0.25:0;const e=x=>x*x*(3-2*x);return u<fi?e(u/fi):(fo&&u>1-fo?e((1-u)/fo):1);}
 function mkImg(start,dur,elm,name){return{id:uid(),start,dur,el:elm,name,nw:elm.naturalWidth||1,nh:elm.naturalHeight||1,x:50,y:50,scale:30,opacity:100,fadeIn:0.3,fadeOut:0.3};}
 function peaksOf(buf){const d=buf.getChannelData(0),step=Math.max(1,Math.floor(buf.sampleRate/50)),n=Math.ceil(d.length/step),p=new Float32Array(n);
   for(let i=0;i<n;i++){let m=0;const e=Math.min(d.length,(i+1)*step);for(let j=i*step;j<e;j+=4){const a=Math.abs(d[j]);if(a>m)m=a;}p[i]=m;}return p;}
@@ -651,14 +652,13 @@ function mkAud(start,buf,name){return{id:uid(),start,dur:buf.duration,offset:0,b
 // proyecto de ejemplo
 (function(){
   const c=newTrack('cam','Cámara 3D');
-  c.keys.push({id:uid(),t:0,...poseOf([0,5,30],[0,0,0])},{id:uid(),t:3,...poseOf([-1.5,3.2,13],[-1.5,0.5,-0.5],'nucleo')},
-    {id:uid(),t:6,...poseOf([4.8,1.5,10.5],[4.8,-1.5,-2.5],'golgi')},{id:uid(),t:8,...poseOf([0,5,30],[0,0,0])});
+  c.keys.push({id:uid(),t:0,...poseOf([0,5,30],[0,0,0])},{id:uid(),t:8,...poseOf([0,5,30],[0,0,0])});
   newTrack('img','Imagen');
   const t=newTrack('txt','Texto');
   t.clips.push(mkText(0.3,2.4,'SVGlab3D',{y:12,size:9}));
-  const lp=newTrack('lup','Lupas');lp.clips.push(mkLup(3.2,2.6,'nucleo',{cx:80,cy:32,mag:3}));
+  const lp=newTrack('lup','Lupas');lp.clips.push(mkLup(1.2,3.2,'nucleo',{cx:80,cy:32,mag:3}),mkLup(4.7,3.1,'golgi',{cx:24,cy:32,mag:3}));
   const cl=newTrack('cal','Llamadas');
-  cl.clips.push(mkCal(3.3,2.4,'nucleo','Núcleo: guarda el ADN',{dx:-22,dy:-22}),mkCal(6.2,1.8,'golgi','Aparato de Golgi',{dx:-24,dy:22}));
+  cl.clips.push(mkCal(2.6,1.6,'nucleo','Núcleo: guarda el ADN',{dx:-22,dy:-22}),mkCal(6.1,1.6,'golgi','Aparato de Golgi',{dx:-24,dy:22}));
   newTrack('aud','Audio');
 })();
 
@@ -688,9 +688,10 @@ function applyCam(t){
   if((camera===ortho)!==a.ortho)toggleOrtho();
   const ta=V(...a.tgt),tb=V(...b.tgt),da=V(...a.pos).sub(ta),db=V(...b.pos).sub(tb),la=da.length(),lb=db.length();
   da.normalize();db.normalize();const q=new THREE.Quaternion().setFromUnitVectors(da,db),qs=new THREE.Quaternion().slerp(q,e);
-  const tgt=ta.clone().lerp(tb,e),dist=la+(lb-la)*e;
+  let tgt=ta.clone().lerp(tb,e),dist=la+(lb-la)*e,zmul=1;
+  activeLup(t).forEach(c=>{const p=lupaP(c,t),an=ANCHOR[c.sid];if(!p||!an)return;const w3=V(an[0],an[1],an[2]);world.localToWorld(w3);tgt.lerp(w3,p);dist+=(c.dist-dist)*p;zmul*=1+(HOMED/c.dist-1)*p;});
   camera.position.copy(tgt).addScaledVector(da.applyQuaternion(qs),dist);controls.target.copy(tgt);camera.lookAt(tgt);
-  if(camera===ortho){camera.zoom=a.zoom+(b.zoom-a.zoom)*e;camera.updateProjectionMatrix();}
+  if(camera===ortho){camera.zoom=(a.zoom+(b.zoom-a.zoom)*e)*zmul;camera.updateProjectionMatrix();}
   cutPlane.constant=a.cut+(b.cut-a.cut)*e;
   if(a.cutOn!==_lastCutOn){_lastCutOn=a.cutOn;$('cCut').checked=a.cutOn;applyClip();}
   const vis=a.hid.join(',');if(vis!==_lastVis){_lastVis=vis;Object.values(STRUCTS).forEach(st=>{st.visible=!a.hid.includes(st.id);st.group.visible=st.visible;});}
@@ -720,7 +721,7 @@ function renderLupas(w,h,t){
     g.drawImage(renderer.domElement,w/2-R,h/2-R,2*R,2*R,0,0,2*R,2*R);c._ok=true;c._sp=sp;});
   camera.clearViewOffset();}
 function drawLupa(g,c,w,h,a){
-  if(!c._ok||!c._cv)return;const sp=lupaSrc(c,w,h);if(!sp)return;const R=c.r/100*h,cx=c.cx/100*w,cy=c.cy/100*h,m=Math.max(1.1,c.mag),sr=R/m,px=h*0.006;
+  if(!c._ok||!c._cv)return;const sp=lupaSrc(c,w,h);if(!sp)return;if(c.fly){const u=(ED.t-c.start)/c.dur;if(u>=0.45)return;const p=lupaP(c,ED.t),k=clampN((p-0.55)/0.4,0,1);a*=1-k*k*(3-2*k);if(a<=0.01)return;}const R=c.r/100*h,cx=c.cx/100*w,cy=c.cy/100*h,m=Math.max(1.1,c.mag),sr=R/m,px=h*0.006;
   g.save();g.globalAlpha=a;
   const dx=cx-sp.x,dy=cy-sp.y,d=Math.hypot(dx,dy);
   if(d>R+sr){const base=Math.atan2(dy,dx),ang=Math.asin(R/d),tl=Math.sqrt(d*d-R*R);
@@ -876,7 +877,7 @@ function renderInspector(){
     f('Posición X (%)','range','x',{min:0,max:100,step:0.5});f('Posición Y (%)','range','y',{min:0,max:100,step:0.5});timing();}
   else if(tr.type==='lup'){f('Estructura a ampliar','select','sid',{options:CATALOG.map(d=>[d.id,d.nombre])});f('Aumento (×)','range','mag',{min:1.5,max:10,step:0.1});
     f('Lupa ← → (%)','range','cx',{min:0,max:100,step:0.5});f('Lupa ↑ ↓ (%)','range','cy',{min:0,max:100,step:0.5});f('Radio (% del alto)','range','r',{min:8,max:42,step:0.5});
-    f('Ajustar origen ← → (%)','range','ox',{min:-30,max:30,step:0.5});f('Ajustar origen ↑ ↓ (%)','range','oy',{min:-30,max:30,step:0.5});f('Color','color','color');timing();}
+    f('Ajustar origen ← → (%)','range','ox',{min:-30,max:30,step:0.5});f('Ajustar origen ↑ ↓ (%)','range','oy',{min:-30,max:30,step:0.5});f('Color','color','color');f('La cámara se acerca a la estructura','checkbox','fly');f('Volver a la vista anterior al terminar','checkbox','back');f('Distancia final de la cámara','range','dist',{min:3,max:25,step:0.5});timing();}
   else if(tr.type==='cal'){f('Estructura','select','sid',{options:CATALOG.map(d=>[d.id,d.nombre])});f('Texto','textarea','text');
     f('Tamaño (% del alto)','range','size',{min:2,max:12,step:0.2});f('Etiqueta ← → (%)','range','dx',{min:-60,max:60,step:0.5});f('Etiqueta ↑ ↓ (%)','range','dy',{min:-50,max:50,step:0.5});
     f('Color (vacío = el de la estructura)','color','color');f('Caja','checkbox','box');f('Punto en la estructura','checkbox','dot');timing();
