@@ -69,6 +69,11 @@ button:hover{background:#1d3149}
 #edbar .panel.open{display:flex}
 #edbar button.tog.on{background:#4772b3;border-color:#4772b3;color:#fff}
 #edbar .panel .ttl{font-size:11px;color:#8a8a8a;text-transform:uppercase;letter-spacing:.04em;flex-basis:100%}
+#gzbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(30,30,30,.82);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 8px;z-index:7;font-size:12px;color:#ddd;max-width:calc(100% - 180px);flex-wrap:wrap;justify-content:center}
+#gzbar button{background:#3d3d3d;color:#ddd;border:1px solid #1a1a1a;border-radius:5px;font:inherit;padding:3px 9px;cursor:pointer}
+#gzbar button.on{background:#4772b3;border-color:#8fb3ff;color:#fff}
+#gzbar .nm{color:#8fb3ff;font-weight:600}
+#gzbar .tip{color:#aaa}
 #foot{position:absolute;left:12px;bottom:8px;font-size:11.5px;color:var(--mut);max-width:calc(100% - 320px);pointer-events:none;text-shadow:0 1px 3px #000}
 #hint{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mut);pointer-events:none}
 @media (max-width:820px){
@@ -307,6 +312,7 @@ body.ed-on #edSide{display:block}
       <button class="nb" id="bCam" title="Perspectiva / Ortográfica (5)" aria-label="Perspectiva u ortográfica"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/></svg></button>
     </div>
   </div>
+  <div id="gzbar"></div>
   <div id="cmdbar" title="Línea de comandos (como en PyMOL). Escribe «ayuda»"><span>›</span><input id="cmd" placeholder="Comando… prueba: color núcleo rojo" spellcheck="false" autocomplete="off"><div id="cmdout"></div></div>
   <div id="foot">Geometría procedural original · código MIT · modelos externos opcionales (CC BY/CC0) requieren atribución</div>
   <canvas id="ovl"></canvas>
@@ -1630,7 +1636,7 @@ function regenStruct(st){thumbDirty(st);
   st.group=new THREE.Group();cur=st;_s=(2024+hashId(st.id)*13+(st.P.seed||0)*7919)|0;BUILD[st.id](st);st.group.position.sub(st.C);st.wrap.add(st.group);
   st.group.traverse(o=>{if(o.isMesh){o.userData.sid=st.id;pick.push(o);}});st.group.visible=keep;if(st.imported)st.mats.forEach(m=>m._noclip=st.noclip);prepMats(st);applyClip();applyAppearance(st);if(isolated)applyIsolation();refreshGlow();}
 // ---- gizmo de transformación ----
-function ensureTC(){if(EDM.tc||!THREE.TransformControls)return EDM.tc;const tc=new THREE.TransformControls(camera,renderer.domElement);tc.setSize(0.9);
+function ensureTC(){if(EDM.tc||!THREE.TransformControls)return EDM.tc;const tc=new THREE.TransformControls(camera,renderer.domElement);tc.setSize(2.4);
   tc.addEventListener('dragging-changed',e=>{controls.enabled=!e.value;if(e.value){down=null;}});
   tc.addEventListener('mouseDown',()=>{const st=EDM.curSt;if(st)EDM.pre=snapEd(st);});
   tc.addEventListener('objectChange',()=>{const st=EDM.curSt;if(!st||!st.wrap)return;const w=st.wrap,e=st.ed;e.dx=w.position.x-st.C.x;e.dy=w.position.y-st.C.y;e.dz=w.position.z-st.C.z;e.rx=w.rotation.x/DEG;e.ry=w.rotation.y/DEG;e.rz=w.rotation.z/DEG;e.s=w.scale.x;applyTransform(st);edmSyncFields(st);afterEdit(st);});
@@ -2305,6 +2311,24 @@ function renderSide(){
   order.forEach(e=>{if(e)bar.appendChild(e);});
   $('bKey').textContent='◆ Clave de cámara';
   $('bImg').textContent='+ Imagen';
+})();
+
+
+// ===================== Barra de la palanca (gizmo) siempre visible =====================
+(function(){
+  const bar=$('gzbar');let last='';
+  function render(){const st=ED.on?STRUCTS[ED.actSel]:selected,rec=ED.rec||ED.exporting;
+    const showBar=!rec&&(ED.on||!!st)&&!(document.getElementById('view').classList.contains('gallery'));
+    if(!showBar){bar.style.display='none';return;}
+    const key=[ED.on,st&&st.id,EDM.mode,EDM.gizmo,st&&st.visible].join('|');if(key===last)return;last=key;
+    bar.innerHTML='';bar.style.display='flex';
+    if(!st){const t=document.createElement('span');t.className='tip';t.textContent='Para mover, girar o escalar: elige un objeto en la lista de la izquierda y aparecerá la palanca de ejes.';bar.appendChild(t);return;}
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=st.nombre;bar.appendChild(nm);
+    if(!st.visible){const t=document.createElement('span');t.className='tip';t.textContent='· está oculto (activa su ojo/casilla)';bar.appendChild(t);return;}
+    [['translate','✥ Mover'],['rotate','⟳ Girar'],['scale','⤢ Escalar']].forEach(([m,t])=>{const b=document.createElement('button');b.textContent=t;if(EDM.gizmo&&EDM.mode===m)b.classList.add('on');
+      b.addEventListener('click',()=>{EDM.mode=m;EDM.gizmo=true;edmAttach();last='';ED.needApply=true;try{renderInspector();}catch(e){}});bar.appendChild(b);});
+    const t=document.createElement('span');t.className='tip';t.textContent='Arrastra las flechas de colores (rojo X · verde Y · azul Z)';bar.appendChild(t);}
+  setInterval(()=>{try{render();}catch(e){}},200);
 })();
 
 new ResizeObserver(resize).observe(view);resize();requestAnimationFrame(frame);
