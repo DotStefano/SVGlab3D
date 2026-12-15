@@ -90,3 +90,7 @@ En el editor de vídeo, la sección **Escena 3D** del panel izquierdo permite mo
 - **Cámara y cortes de escena**: *Clave de cámara* para planos con transición suave y *Corte de escena* para saltar sin transición a otro plano.
 - **Mezcla**: las moléculas y modelos importados se animan igual que los orgánulos.
 - Las copias y las animaciones se guardan en el archivo de proyecto.
+
+## Biblioteca 3D
+
+Ocho modelos procedurales independientes (grupo «Biblioteca 3D», ocultos por defecto; se activan con su casilla en la lista): ADN (doble hélice), nucleosoma, cromosoma metafásico, ATP sintasa, anticuerpo IgG, virus envuelto, bacteria y eritrocitos. Están colocados en una fila bajo la célula, se pueden mover, teñir, copiar, animar y exportar como cualquier otra estructura, y «Mostrar todo» no los activa.

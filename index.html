@@ -634,7 +634,7 @@ function select(id,fly_){
 }
 function applyIsolation(){Object.values(STRUCTS).forEach(st=>{st.group.visible=st.visible&&(!isolated||!selected||st===selected);});}
 $('q').addEventListener('input',e=>buildList(e.target.value.toLowerCase().trim()));
-$('bAll').addEventListener('click',()=>{isolated=false;Object.values(STRUCTS).forEach(st=>{st.visible=true;st.group.visible=true;});buildList(($('q').value||'').toLowerCase().trim());});
+$('bAll').addEventListener('click',()=>{isolated=false;Object.values(STRUCTS).forEach(st=>{if(st.lib)return;st.visible=true;st.group.visible=true;});buildList(($('q').value||'').toLowerCase().trim());});
 $('bIso').addEventListener('click',()=>{if(!selected)return;isolated=!isolated;$('bIso').textContent=isolated?'Quitar aislamiento':'Aislar selección';applyIsolation();});
 $('bReset').addEventListener('click',()=>{frameAll();select(null);});
 function applyClip(){const arr=$('cCut').checked?[cutPlane]:[];allMats.forEach(m=>{m.clippingPlanes=m._noclip?[]:arr;m.needsUpdate=true;});}
@@ -830,7 +830,7 @@ function applyCam0(t){
   if(camera===ortho){camera.zoom=Math.max(0.1,P[7])*zmul;camera.updateProjectionMatrix();}
   cutPlane.constant=P[8];
   if(a.cutOn!==_lastCutOn){_lastCutOn=a.cutOn;$('cCut').checked=a.cutOn;applyClip();}
-  const vis=a.hid.join(',');if(vis!==_lastVis){_lastVis=vis;Object.values(STRUCTS).forEach(st=>{if(st.clone)return;st.visible=!a.hid.includes(st.id);st.group.visible=st.visible;});}
+  const vis=a.hid.join(',');if(vis!==_lastVis){_lastVis=vis;Object.values(STRUCTS).forEach(st=>{if(st.clone||st.lib)return;st.visible=!a.hid.includes(st.id);st.group.visible=st.visible;});}
   const sid=a.sel||null;if((selected?selected.id:null)!==sid){selected=sid?STRUCTS[sid]:null;}
   if(hovered){hovered=null;}refreshGlow();
 }
@@ -1821,7 +1821,7 @@ async function openProject(file){
   $('bSavePrj').addEventListener('click',saveProject);$('bOpenPrj').addEventListener('click',()=>fp.click());fp.addEventListener('change',()=>{if(fp.files[0])openProject(fp.files[0]);fp.value='';});
   const v=$('view');['dragover','drop'].forEach(ev=>v.addEventListener(ev,e=>{const f=e.dataTransfer&&e.dataTransfer.files;if(!f||!f.length)return;e.preventDefault();if(ev==='drop'&&!ED.on)[...f].forEach(x=>importFile(x));}));
   Object.values(STRUCTS).forEach(st=>wrapStruct(st));
-  window.__cam=()=>({p:camera.position.toArray(),t:controls.target.toArray(),o:camera===ortho,z:camera.zoom,near:camera.near,far:camera.far});window.__scr=(x,y,z)=>{const v=V(x,y,z).project(camera);const r=renderer.domElement.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];};window.__m={makeClone,scatterStruct,setKey,applyActors,addCut,ED,bakeStructs,STRUCTS,EDM,ANCHOR,CATALOG,importFile,exportGLB,projectJSON,openProject,get selected(){return selected;}};
+  window.__cam=()=>({p:camera.position.toArray(),t:controls.target.toArray(),o:camera===ortho,z:camera.zoom,near:camera.near,far:camera.far});window.__scr=(x,y,z)=>{const v=V(x,y,z).project(camera);const r=renderer.domElement.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];};window.__m={makeThumb,makeClone,scatterStruct,setKey,applyActors,addCut,ED,bakeStructs,STRUCTS,EDM,ANCHOR,CATALOG,importFile,exportGLB,projectJSON,openProject,get selected(){return selected;}};
   window.addEventListener('keydown',e=>{if(!EDM.gizmo||ED.on||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName))return;const k=e.key.toLowerCase();const m={g:'translate',r:'rotate',s:'scale'}[k];if(m&&!e.ctrlKey&&!e.metaKey){EDM.mode=m;edmAttach();if(selected)showCard(selected);}});
 })();
 
@@ -1953,6 +1953,92 @@ function renderSide(){
     try{const url=makeThumb(id==='_all'?null:STRUCTS[id],true);const th=b.querySelector('.th');th.textContent='';const im=new Image();im.draggable=false;im.src=url;th.appendChild(im);}catch(e){}
     requestAnimationFrame(next);})();
 }
+
+
+// ===================== Biblioteca 3D: modelos independientes =====================
+(function(){
+  const UP=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion(),Mx=new THREE.Matrix4(),Sx=new THREE.Vector3();
+  const cylAB=(inst,i,A,B,r)=>{const d=B.clone().sub(A),L=d.length();Q.setFromUnitVectors(UP,d.clone().normalize());Mx.compose(A.clone().add(B).multiplyScalar(0.5),Q,Sx.set(r,L,r));inst.setMatrixAt(i,Mx);};
+  const tube=(pts,r,mat,closed,seg)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,!!closed),seg||Math.max(16,pts.length*4),r,8,!!closed),mat);
+  const blob=(G,pos,sc,mat)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);m.position.copy(pos);m.scale.set(sc[0],sc[1],sc[2]);G.add(m);return m;};
+  const C=new THREE.Color();
+  // ---- ADN ----
+  function bADN(st,G){const n=56,rise=0.095,R=0.62,b1=M(0x4a90d9,{rough:.35}),b2=M(0xf0a030,{rough:.35}),wm=M(0xffffff,{rough:.4});
+    const p1=[],p2=[],base=[0xe05555,0x55c27a,0xf2d24a,0x8e6bd9],cyl=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,8,1,true),wm,n*2);
+    for(let i=0;i<n;i++){const a=i*2*Math.PI/10.5,y=(i-n/2)*rise,A=V(R*Math.cos(a),y,R*Math.sin(a)),B=V(R*Math.cos(a+2.5),y,R*Math.sin(a+2.5));p1.push(A);p2.push(B);
+      const mid=A.clone().add(B).multiplyScalar(0.5),k=Math.floor(rnd()*4),k2=[1,0,3,2][k];cylAB(cyl,i*2,A,mid,0.075);C.setHex(base[k]);cyl.setColorAt(i*2,C);cylAB(cyl,i*2+1,mid,B,0.075);C.setHex(base[k2]);cyl.setColorAt(i*2+1,C);}
+    G.add(cyl);G.add(tube(p1,0.14,b1,false,n*4));G.add(tube(p2,0.14,b2,false,n*4));G.rotation.z=0.35;}
+  // ---- Virus envuelto ----
+  function bVirus(st,G){const cap=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),M(0x8fb8de,{rough:.45}));cap.material.flatShading=true;G.add(cap);
+    G.add(new THREE.Mesh(new THREE.SphereGeometry(1.85,32,24),M(0xcfe3f5,{opacity:0.2,rough:.2})));
+    const n=48,stem=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.07,0.55,8),M(0xd9605a),n),head=new THREE.InstancedMesh(new THREE.SphereGeometry(0.17,12,9),M(0xe8847e),n),spk=new THREE.InstancedMesh(new THREE.SphereGeometry(0.1,8,6),M(0xf2c14e),12);
+    for(let i=0;i<n;i++){const d=fib(i,n);Q.setFromUnitVectors(UP,d);Mx.compose(d.clone().multiplyScalar(2.05),Q,Sx.set(1,1,1));stem.setMatrixAt(i,Mx);Mx.compose(d.clone().multiplyScalar(2.38),Q,Sx.set(1,1,1));head.setMatrixAt(i,Mx);}
+    for(let i=0;i<12;i++){const d=fib(i,12).add(V(.2,.1,0)).normalize();Mx.compose(d.multiplyScalar(1.9),Q.identity(),Sx.set(1,1,1));spk.setMatrixAt(i,Mx);}
+    G.add(stem,head,spk);const rna=[];let p=V(0,0,0);for(let i=0;i<40;i++){p=V(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(1.5).add(p.multiplyScalar(0.4));rna.push(p.clone().clampLength(0,0.95));}
+    G.add(tube(rna,0.07,M(0xf0b84a),true,160));}
+  // ---- Anticuerpo IgG ----
+  function bIgG(st,G){const hv=M(0x4a7fd6,{rough:.4}),lt=M(0x5fcfc4,{rough:.4}),gl=M(0xf0a63c,{rough:.5}),hg=M(0xcfcfcf,{rough:.5}),ab=M(0xf5f5f5,{rough:.5});
+    const L=(A,B,r,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),8),m);c.position.copy(A.clone().add(B).multiplyScalar(.5));c.quaternion.setFromUnitVectors(UP,B.clone().sub(A).normalize());G.add(c);};
+    const H=V(0,-0.1,0);
+    [-1,1].forEach(sx=>{const c3=V(sx*0.34,-2.0,0),c2=V(sx*0.34,-1.05,0),top=V(sx*0.22,-0.45,0);
+      blob(G,c3,[0.32,0.52,0.3],hv);blob(G,c2,[0.32,0.52,0.3],hv);blob(G,V(sx*0.58,-1.05,0),[0.15,0.22,0.15],gl);L(c3,c2,0.08,hv);L(c2,top,0.07,hg);L(top,H,0.07,hg);
+      const d=V(sx*0.78,1,0).normalize(),p1=H.clone().addScaledVector(d,0.85),p2=H.clone().addScaledVector(d,1.75),off=V(sx*0.5,-0.15,0.0);
+      L(H,p1,0.07,hv);L(p1,p2,0.08,hv);blob(G,p1,[0.3,0.52,0.28],hv);blob(G,p2,[0.32,0.52,0.3],hv);
+      const l1=p1.clone().add(off),l2=p2.clone().add(off);blob(G,l1,[0.27,0.46,0.25],lt);blob(G,l2,[0.29,0.46,0.27],lt);L(l1,l2,0.06,lt);L(p1,l1,0.04,hg);L(p2,l2,0.04,hg);
+      blob(G,p2.clone().addScaledVector(d,0.55).addScaledVector(off,0.45),[0.17,0.13,0.17],ab);});
+    G.position.y+=0.2;G.scale.setScalar(1.05);}
+  // ---- Bacteria ----
+  function bBact(st,G){const h=1.4,r=0.75,prof=[];prof.push(new THREE.Vector2(0,-h-r));for(let i=1;i<=10;i++){const a=-Math.PI/2+i*Math.PI/2/10;prof.push(new THREE.Vector2(r*Math.cos(a),-h+r*Math.sin(a)));}
+    for(let i=1;i<=10;i++){const a=i*Math.PI/2/10;prof.push(new THREE.Vector2(r*Math.cos(a),h+r*Math.sin(a)));}prof.push(new THREE.Vector2(0,h+r));
+    const body=new THREE.Group();body.add(new THREE.Mesh(new THREE.LatheGeometry(prof,28),M(0xa6d29a,{opacity:0.42,rough:.3})));
+    const inner=prof.map(v=>new THREE.Vector2(v.x*0.86,v.y*0.93));body.add(new THREE.Mesh(new THREE.LatheGeometry(inner,24),M(0xd7ecc9,{opacity:0.25,rough:.3})));
+    const nuc=[];let q=V(0,0,0);for(let i=0;i<46;i++){q=V((rnd()-.5)*0.9,(rnd()-.5)*1.1,(rnd()-.5)*0.9).add(q.multiplyScalar(0.5));nuc.push(V(q.x*0.6,q.y*1.4,q.z*0.6).clampLength(0,1.6));}
+    body.add(tube(nuc,0.06,M(0xf2a65a),true,200));
+    const rb=new THREE.InstancedMesh(new THREE.SphereGeometry(0.075,8,6),M(0x6b79c9),160);for(let i=0;i<160;i++){const p=V(rnd()*2-1,rnd()*2-1,rnd()*2-1);p.x*=0.6;p.z*=0.6;p.y*=2.0;Mx.compose(p,Q.identity(),Sx.set(1,1,1));rb.setMatrixAt(i,Mx);}body.add(rb);
+    G.add(body);
+    for(let f=0;f<5;f++){const a=f*1.26,pts=[],base=V(Math.cos(a)*r*0.95,(f-2)*0.8,Math.sin(a)*r*0.95),dir=V(Math.cos(a),0.2*(f-2),Math.sin(a)).normalize(),perp=V(-dir.z,0,dir.x);
+      for(let i=0;i<24;i++){const t=i/23,L=3.2*t;pts.push(base.clone().addScaledVector(dir,L).addScaledVector(perp,0.18*Math.sin(t*14+f)).addScaledVector(UP,0.18*Math.cos(t*14+f)*t));}
+      G.add(tube(pts,0.035,M(0x8a8a8a),false,80));}
+    const pil=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.018,0.018,0.5,5),M(0xbdbdbd),50);for(let i=0;i<50;i++){const a=rnd()*6.28,y=(rnd()*2-1)*1.9,d=V(Math.cos(a),0,Math.sin(a));Q.setFromUnitVectors(UP,d);Mx.compose(d.clone().multiplyScalar(r+0.25).add(V(0,y,0)),Q,Sx.set(1,1,1));pil.setMatrixAt(i,Mx);}G.add(pil);
+    G.rotation.z=Math.PI/2.6;G.scale.setScalar(0.8);}
+  // ---- Eritrocitos ----
+  function bEri(st,G){const R=2.0,top=[],bot=[];for(let i=0;i<=24;i++){const rho=i/24,z=0.5*R*0.55*Math.sqrt(Math.max(0,1-rho*rho))*(0.2072+2.0026*rho*rho-1.1228*rho**4);top.push(new THREE.Vector2(rho*R,z));}
+    const prof=top.slice().concat(top.slice(0,-1).reverse().map(v=>new THREE.Vector2(v.x,-v.y)));const geo=new THREE.LatheGeometry(prof,40);geo.computeVertexNormals();
+    [[0,0,0,0.25,0.1,0.95],[2.0,1.3,-0.4,-0.2,0.5,0.8],[-1.7,-1.4,0.5,0.4,-0.3,0.85]].forEach(([x,y,z,rx,rz,s],i)=>{const m=new THREE.Mesh(geo,M(i?0xb52f2b:0xc4322e,{rough:.5}));m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.scale.setScalar(s);G.add(m);});}
+  // ---- ATP sintasa ----
+  function bATP(st,G){const slab=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.45,2.4),M(0x4fa3a5,{opacity:0.45,rough:.3}));slab.position.y=-0.2;G.add(slab);
+    const ring=new THREE.InstancedMesh(new THREE.SphereGeometry(0.2,12,9),M(0xf08a3c),10);for(let i=0;i<10;i++){const a=i*Math.PI*2/10;Mx.compose(V(Math.cos(a)*0.62,-0.2,Math.sin(a)*0.62),Q.identity(),Sx.set(1,1.5,1));ring.setMatrixAt(i,Mx);}G.add(ring);
+    const g=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,1.9,10),M(0xf2d24a));g.position.y=0.8;G.add(g);
+    blob(G,V(1.05,-0.15,0),[0.34,0.42,0.3],M(0xa98ad9));
+    const mA=M(0x4a90d9,{rough:.4}),mB=M(0x5cc28a,{rough:.4});for(let i=0;i<6;i++){const a=i*Math.PI/3+0.3;blob(G,V(Math.cos(a)*0.55,1.95,Math.sin(a)*0.55),[0.42,0.62,0.4],i%2?mB:mA);}
+    blob(G,V(0,2.7,0),[0.38,0.2,0.38],M(0xd9d9d9));
+    const bst=[V(1.05,0.2,0),V(1.18,0.9,0),V(1.12,1.7,0),V(0.6,2.6,0)];G.add(tube(bst,0.09,M(0xa98ad9),false,40));G.position.y-=1.1;}
+  // ---- Cromosoma metafásico ----
+  function bChr(st,G){const cm=0.3,mA=M(0x7a5bd0,{rough:.45}),mW=M(0xffffff,{rough:.45}),n=46;
+    [-1,1].forEach(sx=>{const inst=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),mW,n);
+      for(let i=0;i<n;i++){const y=-2.9+i*5.9/(n-1),dy=Math.abs(y-cm),x=sx*(0.2+0.11*Math.pow(dy,1.25)),r=0.42-0.14*Math.exp(-Math.pow(dy/0.55,2))+(y>cm?-0.04:0.03);
+        Mx.compose(V(x,y,0),Q.identity(),Sx.set(r,r*0.62,r));inst.setMatrixAt(i,Mx);C.setHex(Math.floor(i/3)%2?0x7a5bd0:0xa88af0);inst.setColorAt(i,C);}G.add(inst);});
+    [-1,1].forEach(sx=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.07,14),M(0xffcc44));k.rotation.z=Math.PI/2;k.position.set(sx*0.52,cm,0);G.add(k);});G.rotation.z=0.25;}
+  // ---- Nucleosoma ----
+  function bNuc(st,G){const hist=[[0x4a90d9,1],[0x5cc28a,1],[0xe0a040,1],[0xe06060,1]];
+    for(let layer=0;layer<2;layer++)for(let i=0;i<4;i++){const a=i*Math.PI/2+layer*0.78,y=(layer?1:-1)*0.34;blob(G,V(Math.cos(a)*0.52,y,Math.sin(a)*0.52),[0.5,0.38,0.5],M(hist[i][0],{rough:.4}));}
+    const pts=[],turns=1.67,n=60;for(let i=0;i<=n;i++){const t=i/n,a=t*turns*Math.PI*2,y=-0.62+t*1.24;pts.push(V(Math.cos(a)*1.15,y,Math.sin(a)*1.15));}
+    const a0=0,a1=turns*Math.PI*2,t0=V(-Math.sin(a0),0,Math.cos(a0)),t1=V(-Math.sin(a1),0,Math.cos(a1));
+    const full=[pts[0].clone().addScaledVector(t0,-2.2),pts[0].clone().addScaledVector(t0,-1.1)].concat(pts,[pts[n].clone().addScaledVector(t1,1.1),pts[n].clone().addScaledVector(t1,2.2)]);
+    G.add(tube(full,0.14,M(0xf2e6c9,{rough:.4}),false,220));G.rotation.x=0.5;G.scale.setScalar(1.25);}
+  const LIB=[
+   {id:'lib_adn',n:'ADN (doble hélice)',f:bADN,c:0x4a90d9,r:'Doble hélice de ADN con las cuatro bases nitrogenadas: A–T y G–C unidas por puentes de hidrógeno.',fn:['Almacena la información genética','Se replica y se transcribe a ARN'],d:[['Diámetro','≈ 2 nm'],['Vuelta de hélice','3,4 nm · 10,5 pares de bases'],['Entre pares','0,34 nm']]},
+   {id:'lib_nucleosoma',n:'Nucleosoma',f:bNuc,c:0xe0a040,r:'Unidad básica de la cromatina: ADN enrollado alrededor de un octámero de histonas.',fn:['Empaqueta el ADN en el núcleo','Regula el acceso a los genes'],d:[['ADN enrollado','147 pb · 1,67 vueltas'],['Histonas','H2A, H2B, H3 y H4 (×2)'],['Diámetro','≈ 11 nm']]},
+   {id:'lib_cromosoma',n:'Cromosoma metafásico',f:bChr,c:0x7a5bd0,r:'Dos cromátidas hermanas unidas por el centrómero, con los cinetocoros a cada lado.',fn:['Reparte el material genético en la división celular','Los cinetocoros anclan los microtúbulos del huso'],d:[['Cromátidas','2 (idénticas)'],['Estado','Metafase (máxima condensación)']]},
+   {id:'lib_atp',n:'ATP sintasa',f:bATP,c:0xf08a3c,r:'Motor molecular F0F1 en la membrana: el flujo de protones hace girar el rotor y sintetiza ATP.',fn:['Produce ATP en mitocondrias y cloroplastos','Funciona como una turbina rotatoria'],d:[['Anillo c (F0)','Rotor en la membrana'],['Cabeza F1','3 α + 3 β'],['Rendimiento','3 ATP por vuelta completa']]},
+   {id:'lib_igg',n:'Anticuerpo IgG',f:bIgG,c:0x4a7fd6,r:'Inmunoglobulina en Y: dos cadenas pesadas (azul) y dos ligeras (turquesa).',fn:['Reconoce antígenos con sus dos brazos Fab','El Fc activa otras defensas inmunitarias'],d:[['Cadenas','2 pesadas + 2 ligeras'],['Masa','≈ 150 kDa'],['Tamaño','≈ 10–15 nm']]},
+   {id:'lib_virus',n:'Virus envuelto',f:bVirus,c:0xd9605a,r:'Virus genérico con cápside icosaédrica, envoltura lipídica, espículas y genoma de ARN.',fn:['Las espículas reconocen receptores de la célula','Replica su genoma dentro de la célula huésped'],d:[['Diámetro','≈ 80–120 nm'],['Genoma','ARN (esquemático)']]},
+   {id:'lib_bacteria',n:'Bacteria (bacilo)',f:bBact,c:0xa6d29a,r:'Célula procariota con pared, nucleoide, ribosomas, flagelos y pili.',fn:['No tiene núcleo ni orgánulos membranosos','Los flagelos le permiten desplazarse'],d:[['Longitud','≈ 1–5 µm'],['Anchura','≈ 0,5–1 µm'],['Flagelos','Peritricos (esquemático)']]},
+   {id:'lib_eritrocitos',n:'Eritrocitos',f:bEri,c:0xc4322e,r:'Glóbulos rojos con forma de disco bicóncavo, sin núcleo.',fn:['Transportan oxígeno con la hemoglobina','Su forma facilita el intercambio de gases'],d:[['Diámetro','≈ 7–8 µm'],['Grosor','≈ 2 µm']]}];
+  LIB.forEach((d,i)=>{const place=V(-21+i*6,-17,0),def={id:d.id,nombre:d.n,grupo:'Biblioteca 3D',color:d.c,resumen:d.r,funcion:d.fn,datos:d.d,focus:{c:[place.x,place.y,place.z],d:7},lib:true};
+    const st=registerStruct(def,s=>{s.group.position.copy(s.place);d.f(s,s.group);},place,null,{imported:false,lib:true});st.visible=false;st.group.visible=false;});
+  buildList(($('q').value||'').toLowerCase().trim());
+})();
 
 new ResizeObserver(resize).observe(view);resize();requestAnimationFrame(frame);
 })();
