@@ -98,7 +98,7 @@ aside{background:#2b2b2b;border-right:1px solid #0f0f0f}
 .item:hover{background:#3a3a3a}.item.sel{background:#334c7a;border-color:#4772b3}
 button{background:#3d3d3d;border-color:#161616;color:#e6e6e6}button:hover{background:#4d4d4d}
 #view{background:linear-gradient(180deg,#434343 0%,#2c2c2c 55%,#252525 100%)}
-#card{background:rgba(43,43,43,.96);border-color:#0f0f0f;top:176px;max-height:calc(100% - 190px)}
+#card{background:rgba(43,43,43,.96);border-color:#0f0f0f;right:50px;top:176px;max-height:calc(100% - 190px)}
 #hud{position:absolute;left:12px;top:10px;pointer-events:none;text-shadow:0 1px 3px #000}
 #hud b{font-size:14px;font-weight:600;color:#e8e8e8}
 #hud .s{font-size:12.5px;color:#cfcfcf;margin-top:1px}
@@ -170,9 +170,12 @@ button{background:#3d3d3d;border-color:#161616;color:#e6e6e6}button:hover{backgr
 #xOut{margin-top:10px;text-align:center}#xOut img,#xOut video{max-width:100%;max-height:220px;border-radius:4px}
 #xMsg,#xInfo{color:#9a9a9a;font-size:12px}
 
-#zbox{position:absolute;left:0;top:138px;width:132px;display:flex;align-items:center;gap:5px;background:rgba(48,48,48,.88);border:1px solid #111;border-radius:14px;padding:3px 8px;box-sizing:border-box}
-#zbox svg{width:15px;height:15px;flex:none;fill:none;stroke:#bbb;stroke-width:2;stroke-linecap:round}
-#zbox input{flex:1;min-width:0;height:14px;margin:0}
+#zbox{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;background:rgba(48,48,48,.32);backdrop-filter:blur(3px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:9px 0;box-sizing:border-box;opacity:.55;transition:opacity .2s;z-index:6;touch-action:none;user-select:none}
+#zbox:hover,#zbox:focus-within{opacity:1}
+#zbox svg{width:15px;height:15px;flex:none;fill:none;stroke:#ddd;stroke-width:2;stroke-linecap:round}
+#zbox input{writing-mode:vertical-lr;direction:rtl;width:16px;height:auto;flex:1;min-height:0;margin:0;accent-color:#8fb3ff}
+#zbox span{font-size:10px;color:#ddd;font-variant-numeric:tabular-nums;flex:none}
+#view.gallery #zbox{display:none}
 #zVal{font-size:10px;color:#ccc;min-width:28px;text-align:right}
 #mToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:7px 14px;border-radius:6px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:80vw}
 #mToast.on{opacity:1}
@@ -266,10 +269,10 @@ body.ed-on #edSide{display:block}
   <div id="gal"><div id="galTop"><h2>Galería de modelos</h2></div><div id="galWrap"><button id="galPrev" class="arr" aria-label="Anterior">‹</button><div id="galGrid"></div><button id="galNext" class="arr" aria-label="Siguiente">›</button></div><div id="galHint">Desliza o usa las flechas. Arrastra una tarjeta al lienzo del editor de vídeo para añadirla como imagen.</div></div>
   <div id="hud"><b id="hvName">Perspectiva de usuario</b><div class="s" id="hvSub">(1) Colección | Célula animal</div></div>
   <div id="tip"></div>
+  <div id="zbox" title="Zoom global"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg><input type="range" id="zSlide" min="-2" max="3" step="0.01" value="0" aria-label="Zoom global"><span id="zVal">1×</span></div>
   <div id="card"></div>
   <div id="nav" aria-label="Navegación de la vista">
     <canvas id="gizmo" width="264" height="264" aria-label="Gizmo de ejes: clic en un eje para cambiar de vista, arrastra para orbitar"></canvas>
-    <div id="zbox" title="Zoom global"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg><input type="range" id="zSlide" min="-2" max="3" step="0.01" value="0" aria-label="Zoom global"><span id="zVal">1×</span></div>
     <div id="navbtns">
       <button class="nb" id="bZoom" title="Zoom (arrastra)" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6M8 10.5h5M10.5 8v5"/></svg></button>
       <button class="nb" id="bPan" title="Desplazar (arrastra)" aria-label="Desplazar"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg></button>
