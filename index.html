@@ -2320,13 +2320,17 @@ function renderSide(){
   function render(){const st=ED.on?STRUCTS[ED.actSel]:selected,rec=ED.rec||ED.exporting;
     const showBar=!rec&&(ED.on||!!st)&&!(document.getElementById('view').classList.contains('gallery'));
     if(!showBar){bar.style.display='none';return;}
-    const key=[ED.on,st&&st.id,EDM.mode,EDM.gizmo,st&&st.visible].join('|');if(key===last)return;last=key;
+    let outV=false;if(st&&st.wrap){const v=st.wrap.getWorldPosition(new THREE.Vector3()).project(camera);outV=Math.abs(v.x)>1.02||Math.abs(v.y)>1.02||v.z>1||v.z<-1;}
+    const noTC=!THREE.TransformControls;const key=[ED.on,st&&st.id,EDM.mode,EDM.gizmo,st&&st.visible,outV,noTC].join('|');if(key===last)return;last=key;
     bar.innerHTML='';bar.style.display='flex';
     if(!st){const t=document.createElement('span');t.className='tip';t.textContent='Para mover, girar o escalar: elige un objeto en la lista de la izquierda y aparecerá la palanca de ejes.';bar.appendChild(t);return;}
     const nm=document.createElement('span');nm.className='nm';nm.textContent=st.nombre;bar.appendChild(nm);
     if(!st.visible){const t=document.createElement('span');t.className='tip';t.textContent='· está oculto (activa su ojo/casilla)';bar.appendChild(t);return;}
     [['translate','✥ Mover'],['rotate','⟳ Girar'],['scale','⤢ Escalar']].forEach(([m,t])=>{const b=document.createElement('button');b.textContent=t;if(EDM.gizmo&&EDM.mode===m)b.classList.add('on');
       b.addEventListener('click',()=>{EDM.mode=m;EDM.gizmo=true;edmAttach();last='';ED.needApply=true;try{renderInspector();}catch(e){}});bar.appendChild(b);});
+    if(noTC){const t=document.createElement('span');t.className='tip';t.style.color='#ff9b9b';t.textContent='No se cargó el módulo de la palanca (TransformControls). Recarga la página; si persiste, usa los campos ΔX/ΔY/ΔZ del panel.';bar.appendChild(t);return;}
+    if(outV){const t=document.createElement('span');t.className='tip';t.style.color='#ffd54a';t.textContent='⚠ El objeto está fuera del encuadre, por eso no se ve la palanca.';bar.appendChild(t);
+      const b=document.createElement('button');b.textContent='◎ Traer al centro de la vista';b.addEventListener('click',()=>{const tg=controls.target;st.ed.dx=tg.x-st.C.x;st.ed.dy=tg.y-st.C.y;st.ed.dz=tg.z-st.C.z;applyTransform(st,true);if(EDM.tc&&EDM.tc.object)EDM.tc.attach(st.wrap);afterEdit(st);ED.needApply=true;last='';try{renderInspector();}catch(e){}});bar.appendChild(b);return;}
     const t=document.createElement('span');t.className='tip';t.textContent='Arrastra las flechas de colores (rojo X · verde Y · azul Z)';bar.appendChild(t);}
   setInterval(()=>{try{render();}catch(e){}},200);
 })();
