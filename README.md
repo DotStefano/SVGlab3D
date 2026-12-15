@@ -20,6 +20,8 @@ Three.js se carga desde jsDelivr.
 Línea temporal con canales independientes de **cámara 3D, imagen, texto y audio** (puedes añadir varios de cada tipo con «+ Canal»).
 
 - **Cámara 3D:** mueve la vista en el monitor y pulsa «Clave de cámara» (K). Entre claves la cámara se interpola con suavizado. Cada clave guarda también el corte, la estructura resaltada y las capas visibles.
+- **Llamadas a estructuras:** «+ Llamada» añade una etiqueta con línea y punto hacia una estructura (elige cuál en el inspector; por defecto, la seleccionada). La etiqueta sigue a la estructura mientras la cámara se mueve; ajusta su posición, tamaño y color en el inspector.
+- **Zoom global:** deslizador bajo el gizmo (y «Zoom 3D» en la barra del editor); doble clic lo devuelve a 1×.
 - **Clips** (imagen, texto, audio): arrastra para mover, tira de los bordes para recortar, S para dividir en el cabezal, Supr para eliminar. Imágenes y audio se pueden soltar sobre la línea temporal.
 - **Ajustes:** duración (hasta 300 s), fps (10-30) y tamaño (de 480×480 a 1280×720, también vertical).
 - **Exportar:** GIF animado (sin audio) o vídeo WebM con audio (MP4 si el navegador lo admite). El GIF se codifica fotograma a fotograma con [gifenc](https://github.com/mattdesl/gifenc) (MIT, desde jsDelivr); el vídeo se graba en tiempo real con `MediaRecorder`, por lo que necesita un equipo con aceleración gráfica para ir fluido.
