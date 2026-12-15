@@ -121,8 +121,17 @@ Visible: reproducir, clave de cámara, texto/imagen/audio, dividir, eliminar y e
 
 El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas de la tarea: *Componer* (modelos y texto), *Cámara y zoom*, *Mover objetos 3D* o *Todas las herramientas*. Cada tarea muestra 3 pasos. En Escena, las opciones poco usadas (rejilla, ratón, atajos…) quedan en «Opciones avanzadas»; la línea de comandos se abre con la tecla `/`.
 
-## Historia por guion
-Tarea por defecto del editor: se escribe una lista de escenas (texto, estructura a enfocar, duración, etiqueta, viaje suave o corte) y «Generar vídeo» crea las claves de cámara, los subtítulos inferiores y las etiquetas «sigue esta estructura». El guion se guarda en el proyecto (`story`).
-
 ## UX compacta
-Los modos de trabajo del editor son una fila de 5 botones (Guion, Lienzo, Cámara, Mover, Todo). La ayuda «¿Cómo se usa?» se pliega y recuerda si ya se leyó. En el guion, el botón «▶ Generar y reproducir» queda fijo abajo y reproduce el vídeo al generarlo. En Guion y Lienzo la línea de tiempo oculta los canales vacíos (se pueden mostrar con un clic).
+Los modos de trabajo del editor son una fila de 5 botones (Escenas, Lienzo, Cámara, Mover, Todo). La ayuda «¿Cómo se usa?» se pliega y recuerda si ya se leyó. En Escenas y Lienzo la línea de tiempo oculta los canales vacíos (se pueden mostrar con un clic).
+
+## Escenas con transiciones
+Modo por defecto del editor. Cada escena es un plano de cámara: «📸 Añadir vista actual» o «＋ Escena de…» (encuadra una estructura). Por escena: duración, **entrada** (viaje suave, corte, fundido a negro, fundido a blanco, zoom de entrada, órbita, barrido lateral) y **movimiento durante** (quieta, acercamiento lento, giro lento). «▶ Generar y reproducir» crea las claves de cámara y los fundidos. Las escenas se guardan en el proyecto.
+
+## Herramienta de ruta (🛤 Ruta)
+Botón en la barra del editor. Se elige el objeto y se hace clic en el monitor para marcar puntos sobre un plano horizontal (altura ajustable). Clic sobre un punto = parada de 1, 2 o 3 s. Velocidad, dirección (ida, vuelta, ida y vuelta), repeticiones, ritmo y orientación. El movimiento se regenera con cada cambio. Alt + arrastrar gira la vista; Esc cierra.
+
+## Importar
+Formatos: PDB, PQR, mmCIF, SDF/MOL, MOL2, XYZ, GLB/GLTF, OBJ, STL, PLY y DAE (Collada). Descarga directa desde RCSB PDB, AlphaFold DB, PubChem o un enlace. PyMOL: exportar con `save modelo.pdb` o `save modelo.dae` / `.stl` (las sesiones .pse no se pueden leer). También se pueden soltar archivos sobre la vista 3D.
+
+## Galería de modelos
+Buscador, filtros por grupo, nombres completos y tarjeta «Importar modelo…».
