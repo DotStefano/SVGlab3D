@@ -104,3 +104,15 @@ En el panel de Escena y en la barra del editor de vídeo hay un selector «Rejil
 - **Botones por fila** (al pasar el ratón por la lista): ⌖ centrar, ◎ solo esta estructura (otro clic restaura) y selector de color (doble clic: color original).
 - **Línea de comandos** bajo el visor: `mostrar`, `ocultar`, `solo`, `centrar`, `color`, `opacidad`, `zoom`, `rejilla`, `ratón`, `vista` y `ayuda`. La selección admite nombre, parte del nombre, grupo o `todo`. Flecha arriba/abajo recorre el historial.
 - **Ratón**: selector «Estilo Blender / Estilo PyMOL» (en PyMOL: izquierdo gira, central desplaza, derecho hace zoom). Se recuerda entre sesiones.
+
+## Ruta de movimiento
+
+En el editor, elige un objeto de «Escena 3D» y baja a **Ruta de movimiento**: «● Trazar» (mover no crea claves), «＋ Punto aquí» por cada parada, y por punto: coordenadas, **⏸ parada** (segundos) y **vel ×** (multiplicador de velocidad al llegar). Globales: velocidad (u/s), inicio, repetir, **dirección** (ida, vuelta, ida y vuelta), movimiento suave/lineal y «orientar hacia donde avanza». «▶ Generar movimiento» crea las claves del track (las paradas frenan del todo y el objeto gira durante la parada). La ruta se guarda en el proyecto.
+
+## Zoom y rejilla
+
+El zoom llega a 1/16× (alejar hasta ~500 unidades), el suelo mide 600 unidades y la rejilla 3D tiene tamaño 24/60/150/400 y paso hasta 20.
+
+## Barra del editor simplificada
+
+Visible: reproducir, clave de cámara, texto/imagen/audio, dividir, eliminar y exportar. «＋ Más» (lupa, forma, llamada, canales) y «⚙ Ajustes» (vídeo, vista y diseño) están plegados; se recuerda si los dejas abiertos.

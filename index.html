@@ -56,6 +56,19 @@ button:hover{background:#1d3149}
 #cmdbar input{flex:1;min-width:0;background:none;border:0;outline:0;color:#eee;font:13px ui-monospace,Menlo,Consolas,monospace}
 #cmdout{flex-basis:100%;font:12px ui-monospace,Menlo,Consolas,monospace;color:#b9c7e6;white-space:pre-wrap;max-height:130px;overflow:auto;display:none}
 #view.editing #cmdbar,#view.gallery #cmdbar{display:none}
+#edSide .rpts{display:grid;gap:4px;margin:6px 0}
+#edSide .rpt{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;background:#262626;border:1px solid #3a3a3a;border-radius:6px;padding:4px 5px;font-size:11px}
+#edSide .rpt b{width:16px;color:#4ad6a0}
+#edSide .rf{display:flex;align-items:center;gap:4px;font-size:11px;color:#bbb}
+#edSide .rf input,#edSide .rf select{background:#222;color:#eee;border:1px solid #555;border-radius:4px;padding:2px 3px;font:inherit;font-size:11px}
+#edSide .rf input[type=number]{width:54px}
+#edSide .rpt button{padding:0 5px;font-size:11px}
+#edSide .rprm{display:grid;gap:5px;margin:6px 0}
+#edSide button.on{background:#4a7a5f;border-color:#6fd3a0}
+#edbar .panel{flex-basis:100%;display:none;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:7px 10px;background:#262626;border:1px solid #1a1a1a;border-radius:6px}
+#edbar .panel.open{display:flex}
+#edbar button.tog.on{background:#4772b3;border-color:#4772b3;color:#fff}
+#edbar .panel .ttl{font-size:11px;color:#8a8a8a;text-transform:uppercase;letter-spacing:.04em;flex-basis:100%}
 #foot{position:absolute;left:12px;bottom:8px;font-size:11.5px;color:var(--mut);max-width:calc(100% - 320px);pointer-events:none;text-shadow:0 1px 3px #000}
 #hint{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mut);pointer-events:none}
 @media (max-width:820px){
@@ -263,7 +276,8 @@ body.ed-on #edSide{display:block}
     <label>Posición del corte<input type="range" id="rCut" min="-8" max="10" step="0.1" value="0.5"></label>
     <label><input type="checkbox" id="cGrid" checked> Cuadrícula y ejes</label>
     <label>Rejilla 3D <select id="gridMode"><option value="off">Ninguna</option><option value="cube">Cubo 3D</option><option value="planes">Tres planos</option><option value="dots">Puntos 3D</option></select></label>
-    <label>Paso de rejilla <select id="gridStep"><option value="2">2</option><option value="4" selected>4</option><option value="6">6</option></select></label>
+    <label>Paso de rejilla <select id="gridStep"><option value="2">2</option><option value="4">4</option><option value="6">6</option><option value="10" selected>10</option><option value="20">20</option></select></label>
+    <label>Tamaño rejilla <select id="gridSize"><option value="24">24</option><option value="60" selected>60</option><option value="150">150</option><option value="400">400</option></select></label>
     <label>Ratón <select id="mouseMode"><option value="blender">Estilo Blender</option><option value="pymol">Estilo PyMOL</option></select></label>
     <label><input type="checkbox" id="cRot"> Rotación automática</label>
     <details id="keys"><summary>Atajos y navegación</summary>
@@ -283,7 +297,7 @@ body.ed-on #edSide{display:block}
   <div id="gal"><div id="galTop"><h2>Galería de modelos</h2></div><div id="galWrap"><button id="galPrev" class="arr" aria-label="Anterior">‹</button><div id="galGrid"></div><button id="galNext" class="arr" aria-label="Siguiente">›</button></div><div id="galHint">Desliza o usa las flechas. Arrastra una tarjeta al lienzo del editor de vídeo para añadirla como imagen.</div></div>
   <div id="hud"><b id="hvName">Perspectiva de usuario</b><div class="s" id="hvSub">(1) Colección | Célula animal</div></div>
   <div id="tip"></div>
-  <div id="zbox" title="Zoom global"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg><input type="range" id="zSlide" min="-2" max="3" step="0.01" value="0" aria-label="Zoom global"><span id="zVal">1×</span></div>
+  <div id="zbox" title="Zoom global"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg><input type="range" id="zSlide" min="-4" max="3" step="0.01" value="0" aria-label="Zoom global"><span id="zVal">1×</span></div>
   <div id="card"></div>
   <div id="nav" aria-label="Navegación de la vista">
     <canvas id="gizmo" width="264" height="264" aria-label="Gizmo de ejes: clic en un eje para cambiar de vista, arrastra para orbitar"></canvas>
@@ -314,7 +328,7 @@ body.ed-on #edSide{display:block}
       <label>Duración <input type="number" id="edDur" value="8" min="1" max="300" step="1"> s</label>
       <label>FPS <select id="edFps"><option>10</option><option selected>15</option><option>24</option><option>30</option></select></label>
       <label>Tamaño <select id="edRes"><option value="1280x720" selected>1280×720</option><option value="960x540">960×540</option><option value="640x360">640×360</option><option value="720x720">720×720 (cuadrado)</option><option value="480x480">480×480</option><option value="720x1280">720×1280 (vertical)</option></select></label>
-      <label title="Zoom de la cámara 3D">Zoom 3D <input type="range" id="edZ3" min="-2" max="3" step="0.01" value="0" style="width:90px"><span id="edZ3v" style="min-width:34px">1×</span></label>
+      <label title="Zoom de la cámara 3D">Zoom 3D <input type="range" id="edZ3" min="-4" max="3" step="0.01" value="0" style="width:90px"><span id="edZ3v" style="min-width:34px">1×</span></label>
       <label title="Zoom de la línea temporal">Escala <input type="range" id="edZoom" min="20" max="200" value="80" style="width:80px"></label>
       <span class="sep"></span>
       <label title="Bandeja de modelos para arrastrar al lienzo"><input type="checkbox" id="cCar"> Bandeja inferior</label>
@@ -414,14 +428,14 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setClearColor(0,0);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.localClippingEnabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 view.insertBefore(renderer.domElement,view.firstChild);
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x2f2f2f,40,95);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x2f2f2f,45,900);
 const world=new THREE.Group();scene.add(world); // todo el modelo cuelga de aquí para poder girarlo
-const persp=new THREE.PerspectiveCamera(40,1,0.1,200);const ORTHO_H=12;
+const persp=new THREE.PerspectiveCamera(40,1,0.1,2000);const ORTHO_H=12;
 const ortho=new THREE.OrthographicCamera(-ORTHO_H,ORTHO_H,ORTHO_H,-ORTHO_H,0.1,400);let camera=persp;
 const HOME={pos:new THREE.Vector3(0,5,30),tgt:new THREE.Vector3(0,0,0)};
 camera.position.copy(HOME.pos);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=false;controls.autoRotateSpeed=1.0;controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN};controls.zoomSpeed=1.2;controls.target.copy(HOME.tgt);controls.minDistance=3;controls.maxDistance=60;
+controls.enableDamping=false;controls.autoRotateSpeed=1.0;controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN};controls.zoomSpeed=1.2;controls.target.copy(HOME.tgt);controls.minDistance=3;controls.maxDistance=520;
 
 (function(){ // entorno procedural para reflejos
   const pm=new THREE.PMREMGenerator(renderer);const env=new THREE.Scene();
@@ -709,12 +723,12 @@ function panBy(dx,dy){const h=view.clientHeight||600;const u=camera===ortho?2*OR
   const r=V(1,0,0).applyQuaternion(camera.quaternion),up=V(0,1,0).applyQuaternion(camera.quaternion);
   const mv=r.multiplyScalar(-dx*u).add(up.multiplyScalar(dy*u));camera.position.add(mv);controls.target.add(mv);}
 function zoomBy(dy){const f=Math.exp(dy*0.012);
-  if(camera===ortho){camera.zoom=Math.max(0.05,Math.min(40,camera.zoom/f));camera.updateProjectionMatrix();}
+  if(camera===ortho){camera.zoom=Math.max(0.02,Math.min(40,camera.zoom/f));camera.updateProjectionMatrix();}
   else{const off=camera.position.clone().sub(controls.target);const d=Math.max(controls.minDistance,Math.min(controls.maxDistance,off.length()*f));camera.position.copy(controls.target).add(off.setLength(d));}}
 function toggleOrtho(){
   const t=controls.target,off=camera.position.clone().sub(t),dist=off.length();
   if(camera===persp){ortho.position.copy(persp.position);ortho.quaternion.copy(persp.quaternion);ortho.zoom=zoomForDist(dist);camera=ortho;}
-  else{const d=Math.max(4,Math.min(56,ORTHO_H/ortho.zoom/TAN()));persp.position.copy(t).add(off.normalize().multiplyScalar(d));persp.quaternion.copy(ortho.quaternion);camera=persp;}
+  else{const d=Math.max(4,Math.min(520,ORTHO_H/ortho.zoom/TAN()));persp.position.copy(t).add(off.normalize().multiplyScalar(d));persp.quaternion.copy(ortho.quaternion);camera=persp;}
   camera.up.set(0,1,0);controls.object=camera;camera.updateProjectionMatrix();updateLabel();controls.update();}
 function frameAll(){viewName=null;snap=null;updateLabel();const dir=camera.position.clone().sub(controls.target).normalize();
   fly={t0:performance.now(),dur:800,p0:camera.position.clone(),t0v:controls.target.clone(),p1:HOME.tgt.clone().add(dir.multiplyScalar(HOME.pos.length())),t1:HOME.tgt.clone()};
@@ -728,7 +742,7 @@ $('cGrid').addEventListener('change',e=>{overlay.visible=e.target.checked;});
 
 // Cuadrícula de suelo y ejes (rojo = X, verde = Y de Blender)
 const overlay=new THREE.Group();scene.add(overlay);
-(function(){const Y0=-CELL_R-1.6,S=70,N=35;const g=new THREE.GridHelper(S,N,0x5a5a5a,0x474747);g.position.y=Y0;g.material.transparent=true;g.material.opacity=0.55;overlay.add(g);
+(function(){const Y0=-CELL_R-1.6,S=600,N=300;const g=new THREE.GridHelper(S,N,0x5a5a5a,0x474747);g.position.y=Y0;g.material.transparent=true;g.material.opacity=0.55;overlay.add(g);
   function line(a,b,col){const geo=new THREE.BufferGeometry().setFromPoints([a,b]);overlay.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:col})));}
   line(V(-S/2,Y0,0),V(S/2,Y0,0),0xc23b4a);line(V(0,Y0,-S/2),V(0,Y0,S/2),0x7fb92c);})();
 
@@ -1493,11 +1507,11 @@ addEventListener('keydown',e=>{
 const HOMED=V(0,5,30).length();let zDrag=false;
 function getZoom(){return camera===ortho?camera.zoom:HOMED/camera.position.distanceTo(controls.target);}
 function setZoom(z){fly=null;snap=null;
-  if(camera===ortho){camera.zoom=clampN(z,0.25,8);camera.updateProjectionMatrix();}
+  if(camera===ortho){camera.zoom=clampN(z,0.03,8);camera.updateProjectionMatrix();}
   else{const off=camera.position.clone().sub(controls.target),d=clampN(HOMED/z,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(off.setLength(d));}
   ED.needApply=false;}
 function syncZoom(){const z=getZoom(),lz=Math.log2(z),txt=(z>=10?z.toFixed(0):z.toFixed(1))+'×';
-  [['zSlide','zVal'],['edZ3','edZ3v']].forEach(([a,b])=>{const sl=$(a);if(!zDrag)sl.value=clampN(lz,-2,3);$(b).textContent=txt;});}
+  [['zSlide','zVal'],['edZ3','edZ3v']].forEach(([a,b])=>{const sl=$(a);if(!zDrag)sl.value=clampN(lz,-4,3);$(b).textContent=txt;});}
 ['zSlide','edZ3'].forEach(id=>{const sl=$(id);sl.addEventListener('pointerdown',()=>{zDrag=true;});addEventListener('pointerup',()=>{zDrag=false;});
   sl.addEventListener('input',()=>setZoom(Math.pow(2,parseFloat(sl.value))));sl.addEventListener('dblclick',()=>setZoom(1));});
 
@@ -1806,7 +1820,7 @@ function projectJSON(){const warn=[];
   const sts={};Object.values(STRUCTS).forEach(st=>{sts[st.id]={ed:st.ed,P:st.P,vis:st.visible};});
   const clones=Object.values(STRUCTS).filter(x=>x.clone).map(x=>({id:x.id,src:x.src,nombre:x.nombre}));
   const imps=Object.values(STRUCTS).filter(s=>s.imported).map(s=>({id:s.id,nombre:s.nombre,src:s.src,ed:s.ed,P:s.P,vis:s.visible}));
-  const tracks=ED.tracks.map(tr=>{const t={id:tr.id,type:tr.type,name:tr.name,mute:tr.mute};if(tr.keys)t.keys=tr.keys.map(clipKeys);
+  const tracks=ED.tracks.map(tr=>{const t={id:tr.id,type:tr.type,name:tr.name,mute:tr.mute};if(tr.target)t.target=tr.target;if(tr.route)t.route=JSON.parse(JSON.stringify(tr.route));if(tr.keys)t.keys=tr.keys.map(clipKeys);
     if(tr.clips)t.clips=tr.clips.map(c=>{const o=clipKeys(c);if(tr.type==='img'){o.data=imgData(c.el);if(!o.data)warn.push('imagen «'+(c.name||'')+'»');}if(tr.type==='aud'){o.skipped=true;warn.push('audio «'+(c.name||'')+'» (no incluido)');}return o;}).filter(c=>!c.skipped);return t;});
   const ed={};ED_KEYS.forEach(k=>{ed[k]=ED[k];});
   return{json:{app:'SVGlab3D',version:1,saved:new Date().toISOString(),structs:sts,imports:imps,clones,pose:capturePose(),editor:ed,tracks},warn};}
@@ -1824,7 +1838,7 @@ async function openProject(file){
     const e=d.editor||{};ED_KEYS.forEach(k=>{if(e[k]!==undefined)ED[k]=e[k];});
     $('edDur').value=ED.dur;$('edFps').value=ED.fps;$('edRes').value=ED.w+'x'+ED.h;$('edQuad').value=ED.quad||'none';$('edSoft').value=ED.soft==null?70:ED.soft;$('edStyle').value=ED.style;$('edTheme').value=ED.theme;
     ['cGuide:guides','cLoc:loc','cNote:note','cLoop:loop'].forEach(p=>{const [i,k]=p.split(':');if($(i))$(i).checked=!!ED[k];});
-    ED.tracks=[];for(const t of d.tracks||[]){const tr={id:t.id,type:t.type,name:t.name,mute:t.mute};if(t.keys)tr.keys=t.keys;if(t.clips){tr.clips=[];for(const c of t.clips){const cc=Object.assign({},c);delete cc.data;
+    ED.tracks=[];for(const t of d.tracks||[]){const tr={id:t.id,type:t.type,name:t.name,mute:t.mute};if(t.target)tr.target=t.target;if(t.route)tr.route=t.route;if(t.keys)tr.keys=t.keys;if(t.clips){tr.clips=[];for(const c of t.clips){const cc=Object.assign({},c);delete cc.data;
       if(t.type==='img'){const im=new Image();im.src=c.data;try{await im.decode();}catch(_){}cc.el=im;}tr.clips.push(cc);}}ED.tracks.push(tr);}
     ED.sel=null;ED.multi=[];if(d.pose){camera.position.fromArray(d.pose.pos);controls.target.fromArray(d.pose.tgt);controls.update();}
     buildList(($('q').value||'').toLowerCase().trim());try{if(ED.on){renderTimeline();renderInspector();layoutMonitor();applyTheme();}}catch(_){}ED.needApply=true;
@@ -1833,12 +1847,12 @@ async function openProject(file){
 // ---- cableado de la interfaz ----
 (function(){
   const row=document.createElement('div');row.className='row';row.id='mdlRow';
-  row.innerHTML='<button id="bImp" title="Importar PDB, mmCIF, SDF/MOL, XYZ, GLB/GLTF u OBJ">Importar…</button><button id="bExp" title="Exportar la célula visible (o la estructura seleccionada) a GLB">Exportar GLB</button><button id="bSavePrj">Guardar proyecto</button><button id="bOpenPrj">Abrir proyecto</button>';
+  row.innerHTML='<button id="bImp" title="Importar PDB, mmCIF, SDF/MOL, XYZ, GLB/GLTF u OBJ">Importar…</button><button id="bGlb" title="Exportar la célula visible (o la estructura seleccionada) a GLB">Exportar GLB</button><button id="bSavePrj">Guardar proyecto</button><button id="bOpenPrj">Abrir proyecto</button>';
   document.querySelector('#side .ctl').appendChild(row);
   const fi=document.createElement('input');fi.type='file';fi.multiple=true;fi.accept='.pdb,.ent,.cif,.mmcif,.sdf,.mol,.xyz,.glb,.gltf,.obj';fi.style.display='none';document.body.appendChild(fi);
   const fp=document.createElement('input');fp.type='file';fp.accept='.json,.svglab3d';fp.style.display='none';document.body.appendChild(fp);
   $('bImp').addEventListener('click',()=>fi.click());fi.addEventListener('change',async()=>{for(const f of fi.files)await importFile(f);fi.value='';});
-  $('bExp').addEventListener('click',()=>exportGLB(selected?[selected]:Object.values(STRUCTS).filter(s=>s.visible)));
+  $("bGlb").addEventListener('click',()=>exportGLB(selected?[selected]:Object.values(STRUCTS).filter(s=>s.visible)));
   $('bSavePrj').addEventListener('click',saveProject);$('bOpenPrj').addEventListener('click',()=>fp.click());fp.addEventListener('change',()=>{if(fp.files[0])openProject(fp.files[0]);fp.value='';});
   const v=$('view');['dragover','drop'].forEach(ev=>v.addEventListener(ev,e=>{const f=e.dataTransfer&&e.dataTransfer.files;if(!f||!f.length)return;e.preventDefault();if(ev==='drop'&&!ED.on)[...f].forEach(x=>importFile(x));}));
   Object.values(STRUCTS).forEach(st=>wrapStruct(st));
@@ -1856,14 +1870,14 @@ function setKey(st,t,pre){const tr=actTrack(st,true);t=q05(clampN(t,0,ED.dur));
   if(!tr.keys.length&&t>0.04&&pre)tr.keys.push(Object.assign({id:uid(),t:0,mode:'suave'},pre));
   let k=tr.keys.find(x=>Math.abs(x.t-t)<0.05);if(!k){k={id:uid(),t,mode:'suave'};tr.keys.push(k);}Object.assign(k,snapEd(st));return{tr,k};}
 let _atl=false;
-function afterEdit(st){if(!ED.on||ED.playing||ED.autokey===false||!st)return;setKey(st,ED.t,EDM.pre);ED.needApply=true;
+function afterEdit(st){if(!ED.on||ED.playing||ED.autokey===false||ED.routeMode||!st)return;setKey(st,ED.t,EDM.pre);ED.needApply=true;
   if(!_atl){_atl=true;requestAnimationFrame(()=>{_atl=false;renderTimeline();});}}
 function evalKeys(ks,t){const n=ks.length,pick=k=>{const o={};AF.forEach(f=>o[f]=k[f]!=null?k[f]:(f==='s'?1:f==='op'?100:0));return o;};
   if(t<=ks[0].t)return pick(ks[0]);if(t>=ks[n-1].t)return pick(ks[n-1]);
   let i=0;for(;i<n-1;i++)if(t>=ks[i].t&&t<ks[i+1].t)break;const a=ks[i],b=ks[i+1],dt=b.t-a.t,f=(t-a.t)/dt,A=pick(a),B=pick(b),out={};
   if(a.mode==='salto')return A;
   if(a.mode==='lineal'){AF.forEach(k=>out[k]=A[k]+(B[k]-A[k])*f);return out;}
-  const vel=(j,k)=>{if(j<=0||j>=n-1)return 0;const P=pick(ks[j-1]),Q=pick(ks[j+1]);return(Q[k]-P[k])/(ks[j+1].t-ks[j-1].t);};
+  const vel=(j,k)=>{if(j<=0||j>=n-1||ks[j].stop)return 0;const P=pick(ks[j-1]),Q=pick(ks[j+1]);return(Q[k]-P[k])/(ks[j+1].t-ks[j-1].t);};
   const s2=f*f,s3=s2*f,h00=2*s3-3*s2+1,h10=s3-2*s2+f,h01=-2*s3+3*s2,h11=s3-s2;
   AF.forEach(k=>out[k]=h00*A[k]+h10*dt*vel(i,k)+h01*B[k]+h11*dt*vel(i+1,k));out.op=clampN(out.op,0,100);out.s=Math.max(0.01,out.s);return out;}
 function applyOpacity(st){const op=st.ed.op/100;st._opL=st.ed.op;st.mats.forEach(m=>{if(m._op0==null)return;const tr=(m._tr0||op<1);if(m.transparent!==tr||m.depthWrite!==(m._dw0&&op>=1)){m.transparent=tr;m.depthWrite=m._dw0&&op>=1;m.needsUpdate=true;}m.opacity=m._op0*op;});}
@@ -2095,7 +2109,7 @@ function renderSide(){
 // ===================== Rejilla 3D =====================
 (function(){
   const G3=new THREE.Group();G3.name='grid3d';scene.add(G3);let cur='';
-  const H=24,axes=[[0xc23b4a,V(1,0,0)],[0x7fb92c,V(0,1,0)],[0x3b82d9,V(0,0,1)]];
+  let H=60;const axes=[[0xc23b4a,V(1,0,0)],[0x7fb92c,V(0,1,0)],[0x3b82d9,V(0,0,1)]];
   function lines(pts,col,op){const geo=new THREE.BufferGeometry().setFromPoints(pts);const m=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.renderOrder=-1;m.material.clipping=false;m._noclip=true;return m;}
   function build(mode,step){while(G3.children.length){const o=G3.children.pop();o.geometry&&o.geometry.dispose();}
     if(mode==='off')return;const P=[];const n=Math.round(H/step);
@@ -2114,18 +2128,18 @@ function renderSide(){
       G3.add(lines(W,0x8ea2c8,0.55));
       if(mode==='cube'){const E=[];const c=[-H,H];c.forEach(x=>c.forEach(y=>{E.push(V(x,y,-H),V(x,y,H));E.push(V(x,-H,y),V(x,H,y));E.push(V(-H,x,y),V(H,x,y));}));G3.add(lines(E,0x9fb2d6,0.55));}
     } else {
-      const k=Math.max(2,Math.round(H/step)),pos=[];for(let x=-k;x<=k;x++)for(let y=-k;y<=k;y++)for(let z=-k;z<=k;z++)pos.push(x*step,y*step,z*step);
+      const k=Math.min(12,Math.max(2,Math.round(H/step))),stp=H/k,pos=[];for(let x=-k;x<=k;x++)for(let y=-k;y<=k;y++)for(let z=-k;z<=k;z++)pos.push(x*stp,y*stp,z*stp);
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
       const m=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fb2d6,size:3,sizeAttenuation:false,transparent:true,opacity:0.7,depthWrite:false}));m._noclip=true;G3.add(m);
     }
     // ejes principales coloreados
     axes.forEach(([c,d])=>G3.add(lines([d.clone().multiplyScalar(-H),d.clone().multiplyScalar(H)],c,0.9)));
   }
-  const sel=['gridMode','edGrid'].map(id=>$(id)),stp=$('gridStep');
+  const sel=['gridMode','edGrid'].map(id=>$(id)),stp=$('gridStep'),gsz=$('gridSize');
   function mode(){return sel[0].value;}
   function sync(src){const v=src.value;sel.forEach(x=>{if(x!==src)x.value=v;});update();}
-  function update(){const m=mode(),st=+stp.value,k=m+'|'+st;if(k!==cur){cur=k;build(m,st);}}
-  sel.forEach(x=>x.addEventListener('change',()=>sync(x)));stp.addEventListener('change',update);
+  function update(){H=+gsz.value;const m=mode(),st=+stp.value,k=m+'|'+st+'|'+H;if(k!==cur){cur=k;build(m,st);}}
+  sel.forEach(x=>x.addEventListener('change',()=>sync(x)));stp.addEventListener('change',update);gsz.addEventListener('change',update);
   window.__grid3=()=>G3;
   // visible solo al diseñar: no aparece en exportaciones ni en la grabación
   const _vis=()=>{G3.visible=mode()!=='off'&&!ED.exporting&&!ED.rec&&!window.__noG3;};
@@ -2189,6 +2203,108 @@ function renderSide(){
     else if(e.key==='Escape'){out.style.display='none';inp.blur();}});
   inp.addEventListener('keyup',e=>e.stopPropagation());
   window.__cmd=run;
+})();
+
+
+// ===================== Ruta de movimiento: puntos, paradas, velocidad y dirección =====================
+(function(){
+  const _ss=sceneSection;
+  const R=tr=>{if(!tr.route)tr.route={pts:[],speed:3,dir:'ida',repeat:1,follow:true,yaw0:0,ease:'suave',t0:0};return tr.route;};
+  const f2=n=>Math.round(n*100)/100;
+  // ---- compilar la ruta en claves del track ----
+  function legs(rt){let seq=rt.pts.map((p,i)=>i);
+    const fwd=seq.slice(),back=seq.slice().reverse();
+    let one=rt.dir==='vuelta'?back:rt.dir==='idavuelta'?fwd.concat(back.slice(1)):fwd;
+    let all=[];for(let r=0;r<Math.max(1,rt.repeat|0);r++){all=all.concat(r===0?one:one.slice(rt.dir==='idavuelta'||rt.dir==='ida'||rt.dir==='vuelta'?0:0));}
+    return all;}
+  function compile(st){const tr=actTrack(st,true),rt=R(tr);if(rt.pts.length<2){mt('Añade al menos 2 puntos');return;}
+    const base=snapEd(st),seq=legs(rt),keys=[];let t=Math.max(0,rt.t0||0),yaw=null;
+    const P=i=>rt.pts[i],pose=(p,ry)=>Object.assign({},base,{dx:p.x,dy:p.y,dz:p.z},ry!=null?{ry}:{});
+    const heading=(a,b)=>{const dx=b.x-a.x,dz=b.z-a.z;if(Math.hypot(dx,dz)<1e-4)return null;return Math.atan2(dx,dz)*180/Math.PI+(rt.yaw0||0);};
+    const unwrap=h=>{if(h==null)return yaw;if(yaw==null){yaw=h;return h;}while(h-yaw>180)h-=360;while(h-yaw<-180)h+=360;yaw=h;return h;};
+    const mode=rt.ease==='lineal'?'lineal':'suave';
+    for(let k=0;k<seq.length;k++){const p=P(seq[k]),wait=Math.max(0,p.wait||0),nxt=k<seq.length-1?P(seq[k+1]):null,prv=k>0?P(seq[k-1]):null;
+      const hIn=prv?heading(prv,p):null,hOut=nxt?heading(p,nxt):null;
+      let ryA=null,ryB=null;if(rt.follow){ryA=unwrap(hIn!=null?hIn:(hOut!=null?hOut:null));ryB=unwrap(hOut!=null?hOut:hIn);}
+      if(k>0){const d=Math.hypot(p.x-prv.x,p.y-prv.y,p.z-prv.z),sp=Math.max(0.05,rt.speed*(p.sp||1));t+=Math.max(0.05,d/sp);}
+      const stop=wait>0||k===0||k===seq.length-1;
+      keys.push(Object.assign({id:uid(),t:q05(t),mode,stop},pose(p,rt.follow?ryA:null)));
+      if(wait>0&&nxt){t+=wait;keys.push(Object.assign({id:uid(),t:q05(t),mode,stop:true},pose(p,rt.follow?ryB:null)));}
+      else if(wait>0){t+=wait;keys.push(Object.assign({id:uid(),t:q05(t),mode,stop:true},pose(p,rt.follow?ryA:null)));}}
+    // desduplicar tiempos
+    keys.sort((a,b)=>a.t-b.t);for(let i=1;i<keys.length;i++)if(keys[i].t<=keys[i-1].t)keys[i].t=q05(keys[i-1].t+0.05);
+    tr.keys=keys;const end=keys[keys.length-1].t;
+    if(end>ED.dur){ED.dur=Math.min(300,Math.ceil(end+0.5));$('edDur').value=ED.dur;}
+    ED.routeMode=false;ED.needApply=true;renderTimeline();renderInspector();mt('Movimiento generado: '+keys.length+' claves · '+f2(end-(rt.t0||0))+' s');}
+  // ---- marcadores 3D de la ruta ----
+  let RG=null;
+  function viz(){const st=ED.on?STRUCTS[ED.actSel]:null,tr=st&&actTrack(st,false);
+    if(!RG){RG=new THREE.Group();RG.renderOrder=998;world.add(RG);}
+    while(RG.children.length){const o=RG.children.pop();o.geometry&&o.geometry.dispose();}
+    if(!st||!tr||!tr.route||!tr.route.pts.length)return;
+    const rt=tr.route,pts=rt.pts.map(p=>V(st.C.x+p.x,st.C.y+p.y,st.C.z+p.z));
+    const mat=n=>new THREE.MeshBasicMaterial({color:n,depthTest:false,transparent:true,opacity:0.95});
+    pts.forEach((v,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.28,12,10),mat(rt.pts[i].wait>0?0xff5a5a:0x4ad6a0));m.position.copy(v);m.renderOrder=998;RG.add(m);});
+    if(pts.length>1){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x4ad6a0,depthTest:false,transparent:true,opacity:0.8}));ln.renderOrder=997;RG.add(ln);
+      for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],d=b.clone().sub(a);if(d.length()<0.6)continue;const c=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.6,10),mat(0x4ad6a0));c.position.copy(a.clone().addScaledVector(d,0.5));c.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());c.renderOrder=998;RG.add(c);}}}
+  setInterval(()=>{if(RG)RG.visible=!!ED.on&&!ED.rec&&!ED.exporting;},120);
+  // ---- panel ----
+  const fld=(lbl,val,step,cb,w)=>{const l=mk('label','rf');l.append(lbl+' ');const i=document.createElement('input');i.type='number';i.step=step;i.value=val;if(w)i.style.width=w;i.addEventListener('change',()=>cb(parseFloat(i.value)));l.appendChild(i);return l;};
+  sceneSection=function(box){_ss(box);const p=box.querySelector('.edm.act');if(!p)return;const st=STRUCTS[ED.actSel];if(!st)return;
+    const tr=actTrack(st,false),rt=tr&&tr.route;const refresh=()=>{viz();renderInspector();};
+    p.appendChild(mk('h3','','Ruta de movimiento'));
+    const hint=mk('p','hint','1) Pulsa «Trazar» y coloca el objeto con la palanca. 2) «＋ Punto aquí» en cada parada. 3) Ajusta paradas y velocidad y pulsa «Generar movimiento».');p.appendChild(hint);
+    const r1=mk('div','row');p.appendChild(r1);const b=(r,t,fn,title)=>{const x=mk('button','',t);if(title)x.title=title;x.addEventListener('click',fn);r.appendChild(x);return x;};
+    const tb=b(r1,ED.routeMode?'■ Terminar trazado':'● Trazar',()=>{ED.routeMode=!ED.routeMode;if(ED.routeMode){EDM.gizmo=true;EDM.mode='translate';edmAttach();}renderInspector();},'Mientras traza, mover el objeto no crea claves de animación');if(ED.routeMode)tb.classList.add('on');
+    b(r1,'＋ Punto aquí',()=>{const t=actTrack(st,true),rr=R(t);rr.pts.push({x:f2(st.ed.dx),y:f2(st.ed.dy),z:f2(st.ed.dz),wait:0,sp:1});refresh();},'Añade la posición actual del objeto como punto de la ruta');
+    if(rt&&rt.pts.length)b(r1,'Vaciar',()=>{rt.pts=[];refresh();});
+    if(rt&&rt.pts.length){const lst=mk('div','rpts');p.appendChild(lst);
+      rt.pts.forEach((pt,i)=>{const row=mk('div','rpt');row.appendChild(mk('b','',String(i+1)));
+        ['x','y','z'].forEach(k=>row.appendChild(fld(k.toUpperCase(),pt[k],0.1,v=>{pt[k]=isNaN(v)?0:v;refresh();},'46px')));
+        row.appendChild(fld('⏸ s',pt.wait||0,0.5,v=>{pt.wait=Math.max(0,isNaN(v)?0:v);refresh();},'40px'));
+        row.appendChild(fld('vel ×',pt.sp||1,0.25,v=>{pt.sp=Math.max(0.1,isNaN(v)?1:v);},'40px'));
+        const go=mk('button','','↦');go.title='Llevar el objeto a este punto';go.addEventListener('click',()=>{st.ed.dx=pt.x;st.ed.dy=pt.y;st.ed.dz=pt.z;applyTransform(st,true);ED.needApply=true;renderInspector();});row.appendChild(go);
+        const del=mk('button','','✕');del.title='Quitar punto';del.addEventListener('click',()=>{rt.pts.splice(i,1);refresh();});row.appendChild(del);lst.appendChild(row);});
+      const g=mk('div','rprm');p.appendChild(g);
+      g.appendChild(fld('Velocidad (u/s)',rt.speed,0.5,v=>{rt.speed=Math.max(0.1,isNaN(v)?3:v);}));
+      g.appendChild(fld('Inicio (s)',rt.t0||0,0.5,v=>{rt.t0=Math.max(0,isNaN(v)?0:v);}));
+      g.appendChild(fld('Repetir ×',rt.repeat||1,1,v=>{rt.repeat=Math.max(1,Math.min(20,Math.round(v)||1));}));
+      const dl=mk('label','rf');dl.append('Dirección ');const ds=document.createElement('select');[['ida','Ida (1→n)'],['vuelta','Vuelta (n→1)'],['idavuelta','Ida y vuelta']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ds.appendChild(o);});ds.value=rt.dir;ds.addEventListener('change',()=>{rt.dir=ds.value;});dl.appendChild(ds);g.appendChild(dl);
+      const el=mk('label','rf');el.append('Movimiento ');const es=document.createElement('select');[['suave','Suave (frena en paradas)'],['lineal','Lineal (velocidad constante)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;es.appendChild(o);});es.value=rt.ease;es.addEventListener('change',()=>{rt.ease=es.value;});el.appendChild(es);g.appendChild(el);
+      const fl=mk('label','chkl');const fc=document.createElement('input');fc.type='checkbox';fc.checked=rt.follow;fc.addEventListener('change',()=>{rt.follow=fc.checked;renderInspector();});fl.append(fc,' Orientar el objeto hacia donde avanza');g.appendChild(fl);
+      if(rt.follow)g.appendChild(fld('Giro base °',rt.yaw0||0,15,v=>{rt.yaw0=isNaN(v)?0:v;}));
+      const r2=mk('div','row');p.appendChild(r2);b(r2,'▶ Generar movimiento',()=>compile(st),'Crea las claves del track a partir de la ruta (reemplaza las claves actuales de este objeto)').classList.add('pri');}
+    viz();};
+  window.__route=compile;
+})();
+
+
+// ===================== Barra del editor simplificada =====================
+(function(){
+  const bar=$('edbar');if(!bar)return;
+  bar.querySelectorAll('.sep').forEach(x=>x.remove());
+  const lab=id=>{const e=$(id);return e?e.closest('label')||e:null;};
+  const sep=()=>{const x=document.createElement('span');x.className='sep';return x;};
+  const mkPanel=t=>{const d=document.createElement('div');d.className='panel';const h=document.createElement('div');h.className='ttl';h.textContent=t;d.appendChild(h);return d;};
+  const more=mkPanel('Más herramientas'),set=mkPanel('Ajustes del vídeo y de la vista');
+  ['bLup','bShp','bCal','edAdd'].forEach(id=>{const e=$(id);if(e)more.appendChild(e);});
+  [['Vídeo',['edDur','edFps','edRes']],['Vista',['edZ3','edZoom','cCar','edGrid']],['Diseño',['edQuad','cGuide','edSoft','edStyle','edTheme','cLoc','cNote']]].forEach(([t,ids],i)=>{
+    if(i)set.appendChild(sep());const g=document.createElement('div');g.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center';
+    ids.forEach(id=>{const e=lab(id);if(e)g.appendChild(e);});set.appendChild(g);});
+  // tamaño de rejilla también aquí
+  {const gs=$('gridSize'),l=document.createElement('label');l.append('Tamaño rejilla ');const s2=gs.cloneNode(true);s2.id='edGridSize';l.appendChild(s2);
+   s2.addEventListener('change',()=>{gs.value=s2.value;gs.dispatchEvent(new Event('change'));});gs.addEventListener('change',()=>{s2.value=gs.value;});
+   const g=set.children[set.children.length-1];g.appendChild(l);}
+  const tg=(txt,panel,title,key)=>{const b=document.createElement('button');b.className='tog';b.textContent=txt;b.title=title;
+    let open=false;try{open=localStorage.getItem(key)==='1';}catch(e){}
+    const apply=()=>{panel.classList.toggle('open',open);b.classList.toggle('on',open);};apply();
+    b.addEventListener('click',()=>{open=!open;apply();try{localStorage.setItem(key,open?'1':'0');}catch(e){}});return b;};
+  const bMore=tg('＋ Más ▾',more,'Lupa, forma, llamada y canales nuevos','svglab3d.edmore'),bSet=tg('⚙ Ajustes ▾',set,'Duración, FPS, tamaño, rejilla, cuadrantes, estilo…','svglab3d.edset');
+  // orden final: reproducción | clave | añadir | edición | ajustes | exportar
+  const order=[$('bPlay'),$('bStop'),$('edTime'),lab('cLoop'),sep(),$('bKey'),sep(),$('bTxt'),$('bImg'),$('bAud'),bMore,sep(),$('bSplit'),$('bDel'),sep(),bSet,$('bExp'),more,set];
+  order.forEach(e=>{if(e)bar.appendChild(e);});
+  $('bKey').textContent='◆ Clave de cámara';
+  $('bImg').textContent='+ Imagen';
 })();
 
 new ResizeObserver(resize).observe(view);resize();requestAnimationFrame(frame);
