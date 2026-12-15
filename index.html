@@ -246,6 +246,8 @@ body.ed-on #edSide{display:block}
     <label><input type="checkbox" id="cCut" checked> Corte de la célula</label>
     <label>Posición del corte<input type="range" id="rCut" min="-8" max="10" step="0.1" value="0.5"></label>
     <label><input type="checkbox" id="cGrid" checked> Cuadrícula y ejes</label>
+    <label>Rejilla 3D <select id="gridMode"><option value="off">Ninguna</option><option value="cube">Cubo 3D</option><option value="planes">Tres planos</option><option value="dots">Puntos 3D</option></select></label>
+    <label>Paso de rejilla <select id="gridStep"><option value="2">2</option><option value="4" selected>4</option><option value="6">6</option></select></label>
     <label><input type="checkbox" id="cRot"> Rotación automática</label>
     <details id="keys"><summary>Atajos y navegación</summary>
       <ul>
@@ -298,6 +300,7 @@ body.ed-on #edSide{display:block}
       <label title="Zoom de la línea temporal">Escala <input type="range" id="edZoom" min="20" max="200" value="80" style="width:80px"></label>
       <span class="sep"></span>
       <label title="Bandeja de modelos para arrastrar al lienzo"><input type="checkbox" id="cCar"> Bandeja inferior</label>
+      <label title="Rejilla tridimensional para colocar objetos en el espacio (no sale en el vídeo)">Rejilla 3D <select id="edGrid"><option value="off">Ninguna</option><option value="cube">Cubo 3D</option><option value="planes">Tres planos</option><option value="dots">Puntos 3D</option></select></label>
       <label title="Divide el lienzo en zonas; cada elemento puede confinarse a una">Cuadrantes <select id="edQuad"><option value="none">Sin dividir</option><option value="2x2">2×2</option><option value="cols">2 columnas</option><option value="rows">2 filas</option></select></label>
       <label title="Muestra guías y ajusta (imanta) al arrastrar elementos en el monitor. Mantén Alt para no imantar."><input type="checkbox" id="cGuide" checked> Guías</label>
       <label title="Cuánto se suavizan los fundidos, la lupa y el zoom">Suavidad <input type="range" id="edSoft" min="0" max="100" value="70" style="width:70px"></label>
@@ -1158,7 +1161,7 @@ const GAL={thumbs:{},grp:'Todos',on:false};
 function makeThumb(st,png){
   const key=(st?st.id:'_all')+(png?'.png':'');if(GAL.thumbs[key])return GAL.thumbs[key];
   const W=420,H=315,sv={pr:renderer.getPixelRatio(),w:renderer.domElement.width,h:renderer.domElement.height,asp:persp.aspect,pos:persp.position.clone(),q:persp.quaternion.clone(),zoom:persp.zoom,ov:overlay.visible,vis:Object.values(STRUCTS).map(x=>x.group.visible),glow:selected,fogc:scene.fog.color.getHex()};
-  renderer.setPixelRatio(1);renderer.setSize(W,H,false);persp.aspect=W/H;persp.zoom=1;persp.updateProjectionMatrix();overlay.visible=false;
+  renderer.setPixelRatio(1);renderer.setSize(W,H,false);persp.aspect=W/H;persp.zoom=1;persp.updateProjectionMatrix();overlay.visible=false;window.__noG3=true;
   let c,d;if(st){const f=st.focus;world.updateMatrixWorld(true);c=world.localToWorld(V(f.c[0],f.c[1],f.c[2]));d=f.d*1.5;
     Object.values(STRUCTS).forEach(x=>{x.group.visible=x===st;});}
   else{c=V(0,0,0);d=31;Object.values(STRUCTS).forEach(x=>{x.group.visible=x.visible;});}
@@ -1166,7 +1169,7 @@ function makeThumb(st,png){
   scene.fog.color.setHex(0x2f2f2f);if(png)renderer.setClearColor(0,0);else renderer.setClearColor(0x2a2a2a,1);renderer.render(scene,persp);
   const url=png?renderer.domElement.toDataURL('image/png'):renderer.domElement.toDataURL('image/jpeg',0.85);
   renderer.setClearColor(0,0);
-  Object.values(STRUCTS).forEach((x,i)=>{x.group.visible=sv.vis[i];});overlay.visible=sv.ov;persp.position.copy(sv.pos);persp.quaternion.copy(sv.q);persp.zoom=sv.zoom;
+  Object.values(STRUCTS).forEach((x,i)=>{x.group.visible=sv.vis[i];});window.__noG3=false;overlay.visible=sv.ov;persp.position.copy(sv.pos);persp.quaternion.copy(sv.q);persp.zoom=sv.zoom;
   renderer.setPixelRatio(sv.pr);scene.fog.color.setHex(sv.fogc);resize();
   GAL.thumbs[key]=url;return url;}
 let _galAll=null;function galItems(){if(!_galAll)_galAll={id:null,nombre:'Célula animal completa',grupo:'Todos',color:0x4772b3,resumen:'Vista general en corte con todas las estructuras: membrana, núcleo, endomembranas, orgánulos y citoesqueleto.'};
@@ -2068,6 +2071,49 @@ function renderSide(){
     if(ED.on){ED.actSel=id;EDM.pre=snapEd(st);edmAttach();ED.needApply=true;renderInspector();}
     else{select(id,false);edmAttach();}};
   buildList(($('q').value||'').toLowerCase().trim());
+})();
+
+
+// ===================== Rejilla 3D =====================
+(function(){
+  const G3=new THREE.Group();G3.name='grid3d';scene.add(G3);let cur='';
+  const H=24,axes=[[0xc23b4a,V(1,0,0)],[0x7fb92c,V(0,1,0)],[0x3b82d9,V(0,0,1)]];
+  function lines(pts,col,op){const geo=new THREE.BufferGeometry().setFromPoints(pts);const m=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.renderOrder=-1;m.material.clipping=false;m._noclip=true;return m;}
+  function build(mode,step){while(G3.children.length){const o=G3.children.pop();o.geometry&&o.geometry.dispose();}
+    if(mode==='off')return;const P=[];const n=Math.round(H/step);
+    if(mode==='cube'||mode==='planes'){
+      const plane=(f)=>{for(let i=-n;i<=n;i++){const a=i*step;f(a,P);}};
+      // tres planos que pasan por el origen (o paredes del cubo)
+      const lo=mode==='cube'?-H:0;
+      const W=[];
+      for(let i=-n;i<=n;i++){const a=i*step;
+        // plano XZ (suelo) en y=lo
+        W.push(V(a,lo,-H),V(a,lo,H),V(-H,lo,a),V(H,lo,a));
+        // plano XY (fondo) en z=-H o 0
+        const zb=mode==='cube'?-H:0;W.push(V(a,-H,zb),V(a,H,zb),V(-H,a,zb),V(H,a,zb));
+        // plano YZ (lateral) en x=-H o 0
+        const xb=mode==='cube'?-H:0;W.push(V(xb,a,-H),V(xb,a,H),V(xb,-H,a),V(xb,H,a));}
+      G3.add(lines(W,0x8ea2c8,0.55));
+      if(mode==='cube'){const E=[];const c=[-H,H];c.forEach(x=>c.forEach(y=>{E.push(V(x,y,-H),V(x,y,H));E.push(V(x,-H,y),V(x,H,y));E.push(V(-H,x,y),V(H,x,y));}));G3.add(lines(E,0x9fb2d6,0.55));}
+    } else {
+      const k=Math.max(2,Math.round(H/step)),pos=[];for(let x=-k;x<=k;x++)for(let y=-k;y<=k;y++)for(let z=-k;z<=k;z++)pos.push(x*step,y*step,z*step);
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      const m=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fb2d6,size:3,sizeAttenuation:false,transparent:true,opacity:0.7,depthWrite:false}));m._noclip=true;G3.add(m);
+    }
+    // ejes principales coloreados
+    axes.forEach(([c,d])=>G3.add(lines([d.clone().multiplyScalar(-H),d.clone().multiplyScalar(H)],c,0.9)));
+  }
+  const sel=['gridMode','edGrid'].map(id=>$(id)),stp=$('gridStep');
+  function mode(){return sel[0].value;}
+  function sync(src){const v=src.value;sel.forEach(x=>{if(x!==src)x.value=v;});update();}
+  function update(){const m=mode(),st=+stp.value,k=m+'|'+st;if(k!==cur){cur=k;build(m,st);}}
+  sel.forEach(x=>x.addEventListener('change',()=>sync(x)));stp.addEventListener('change',update);
+  window.__grid3=()=>G3;
+  // visible solo al diseñar: no aparece en exportaciones ni en la grabación
+  const _vis=()=>{G3.visible=mode()!=='off'&&!ED.exporting&&!ED.rec&&!window.__noG3;};
+  const _oldFrame=window.requestAnimationFrame;
+  setInterval(_vis,100);
+  const _render=renderer.render.bind(renderer);renderer.render=function(a,b){_vis();return _render(a,b);};
 })();
 
 new ResizeObserver(resize).observe(view);resize();requestAnimationFrame(frame);

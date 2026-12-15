@@ -94,3 +94,7 @@ En el editor de vídeo, la sección **Escena 3D** del panel izquierdo permite mo
 ## Biblioteca 3D
 
 Nueve modelos procedurales independientes (grupo «Biblioteca 3D», ocultos por defecto; se activan con su casilla en la lista): gradilla con tubos de ensayo, ADN (doble hélice), nucleosoma, cromosoma metafásico, ATP sintasa, anticuerpo IgG, virus envuelto, bacteria y eritrocitos. Están colocados en una fila bajo la célula, se pueden mover, teñir, copiar, animar y exportar como cualquier otra estructura, y «Mostrar todo» no los activa.
+
+## Rejilla 3D
+
+En el panel de Escena y en la barra del editor de vídeo hay un selector «Rejilla 3D»: **Cubo 3D** (paredes y suelo cuadriculados con aristas), **Tres planos** (XY, XZ e YZ por el origen) o **Puntos 3D** (retícula de puntos), con paso de 2, 4 o 6 unidades. Es una ayuda de diseño: no aparece en miniaturas, exportaciones ni grabaciones.
