@@ -2037,6 +2037,16 @@ function renderSide(){
    {id:'lib_eritrocitos',n:'Eritrocitos',f:bEri,c:0xc4322e,r:'Glóbulos rojos con forma de disco bicóncavo, sin núcleo.',fn:['Transportan oxígeno con la hemoglobina','Su forma facilita el intercambio de gases'],d:[['Diámetro','≈ 7–8 µm'],['Grosor','≈ 2 µm']]}];
   LIB.forEach((d,i)=>{const place=V(-21+i*6,-17,0),def={id:d.id,nombre:d.n,grupo:'Biblioteca 3D',color:d.c,resumen:d.r,funcion:d.fn,datos:d.d,focus:{c:[place.x,place.y,place.z],d:7},lib:true};
     const st=registerStruct(def,s=>{s.group.position.copy(s.place);d.f(s,s.group);},place,null,{imported:false,lib:true});st.visible=false;st.group.visible=false;});
+  // Al activar un modelo de la biblioteca: lo traemos a la vista, lo seleccionamos y activamos la palanca de mover
+  const _sv=setVisible;
+  setVisible=function(id,v){_sv(id,v);const st=STRUCTS[id];if(!st||!st.lib||!v)return;
+    if(!st.placedOnce){st.placedOnce=true;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const right=new THREE.Vector3().crossVectors(dir,camera.up).normalize();
+      const n=Object.values(STRUCTS).filter(x=>x.lib&&x.placedOnce).length-1,side=(n%2?-1:1)*(4+Math.floor(n/2)*4);
+      const P=controls.target.clone().addScaledVector(right,side).addScaledVector(camera.up,-2);
+      st.ed.dx=P.x-st.place.x;st.ed.dy=P.y-st.place.y;st.ed.dz=P.z-st.place.z;applyTransform(st,true);}
+    EDM.gizmo=true;EDM.mode='translate';
+    if(ED.on){ED.actSel=id;EDM.pre=snapEd(st);edmAttach();ED.needApply=true;renderInspector();}
+    else{select(id,false);edmAttach();}};
   buildList(($('q').value||'').toLowerCase().trim());
 })();
 
