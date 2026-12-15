@@ -64,3 +64,15 @@ a `ATTRIBUTION.md`.
 ## Aviso
 
 Modelo esquemático para ilustrar conceptos. Proporciones, colores y posiciones son simplificaciones.
+
+
+## Edición de modelos
+
+Selecciona una estructura y abre **Editar modelo** en su tarjeta.
+
+- **Transformar**: gizmo 3D (Mover / Rotar / Escalar, atajos G, R, S) o campos numéricos. Las anclas de lupas y llamadas siguen a la estructura.
+- **Apariencia**: color (mantiene los matices del original), opacidad y brillo; restablecer.
+- **Parámetros**: número de ribosomas, mitocondrias, lisosomas, vesículas, microtúbulos y microfilamentos; cisternas del RER y del Golgi; túbulos del REL; fibras y poros del núcleo; densidad de la membrana. Botón *Aleatorizar*.
+- **Importar** (botón o arrastrar al visor): PDB, mmCIF, SDF/MOL (V2000), XYZ, GLB/GLTF y OBJ. Moléculas en esferas vdW, bolas y varillas o esqueleto Cα; color por elemento, cadena o arcoíris. Los archivos se leen en local; no se sube nada.
+- **Exportar GLB**: la estructura seleccionada o la célula visible (las instancias repetidas se simplifican si el archivo sería enorme).
+- **Guardar / Abrir proyecto** (`.svglab3d.json`): ediciones, parámetros, modelos importados, editor de vídeo (pistas, imágenes) y cámara. El audio no se incluye.
