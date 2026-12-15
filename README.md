@@ -80,3 +80,13 @@ Selecciona una estructura y abre **Editar modelo** en su tarjeta.
 ## Editor de vídeo: panel izquierdo
 
 En el editor, el panel izquierdo pasa a ser un panel de trabajo: modelos con vista previa (un clic los añade al lienzo, a la derecha de la célula, y el cabezal salta para que se vean al instante; también se pueden arrastrar), botones rápidos de texto, forma, llamada y lupa, y la lista de capas con miniatura, ordenada de delante (arriba) a atrás. En la vista de escena, la lista de estructuras muestra una miniatura de cada una.
+
+## Escenas animadas
+
+En el editor de vídeo, la sección **Escena 3D** del panel izquierdo permite montar simulaciones con varios elementos:
+
+- **Copias**: *Duplicar* o *Dispersar N copias* de cualquier estructura o molécula importada (por la tarjeta de la estructura o por este panel). Cada copia se mueve, gira, escala y cambia de opacidad por separado.
+- **Movimiento por claves**: elige un objeto, muévelo con el gizmo y se guarda una clave en la posición del cabezal (se puede desactivar). Entre claves el objeto viaja con curva suave, lineal o salto. Se ve la trayectoria 3D punteada (no aparece en el vídeo exportado). Cada objeto animado tiene su canal morado en la línea de tiempo.
+- **Cámara y cortes de escena**: *Clave de cámara* para planos con transición suave y *Corte de escena* para saltar sin transición a otro plano.
+- **Mezcla**: las moléculas y modelos importados se animan igual que los orgánulos.
+- Las copias y las animaciones se guardan en el archivo de proyecto.
