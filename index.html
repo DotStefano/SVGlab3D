@@ -808,7 +808,9 @@ function drawShape(g,c,w,h,a){
 const OVT=new Set(['img','txt','cal','lup','shp']);
 function layerClips(){const out=[];ED.tracks.forEach((tr,ti)=>{if(!OVT.has(tr.type))return;tr.clips.forEach(c=>out.push({tr,c,ti}));});
   out.sort((a,b)=>((a.c.z||0)-(b.c.z||0))||(b.ti-a.ti)||(a.c.start-b.c.start));return out;}
-function putOnTop(c){c.z=Math.max(-1,...layerClips().filter(x=>x.c!==c).map(x=>x.c.z||0))+1;}
+function putOnTop(c){c.z=Math.max(-1,...layerClips().filter(x=>x.c!==c).map(x=>x.c.z||0))+1;
+  // un clip nuevo en el cabezal empieza con fundido: mueve el cabezal para que se vea al instante
+  if(!ED.playing&&c.fadeIn>0&&ED.t>=c.start-0.001&&ED.t<c.start+Math.min(c.fadeIn,c.dur/2))ED.t=Math.min(ED.dur,c.start+Math.min(c.fadeIn,c.dur/2)+0.02),ED.needApply=true;}
 function normZ(L){L.forEach((x,i)=>{x.c.z=i;});}
 function moveLayer(c,how){const L=layerClips();normZ(L);const i=L.findIndex(x=>x.c===c);if(i<0)return;
   if(how==='up'&&i<L.length-1){L[i].c.z=i+1;L[i+1].c.z=i;}else if(how==='down'&&i>0){L[i].c.z=i-1;L[i-1].c.z=i;}
