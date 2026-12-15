@@ -1,0 +1,50 @@
+# SVGlab3D
+
+Visor 3D interactivo y gratuito de una **célula animal en corte**, en una sola página (HTML + Three.js).
+Inspirado en proyectos de anatomía 3D abiertos, pero centrado en biología celular.
+
+- 12 estructuras: membrana plasmática, núcleo, retículo rugoso y liso, aparato de Golgi, mitocondrias, lisosomas, vesículas, ribosomas, centrosoma, microtúbulos y microfilamentos.
+- Capas con casillas de visibilidad, búsqueda, etiquetas al pasar el ratón y tarjetas explicativas en español.
+- Corte de la célula con posición ajustable, aislamiento de una estructura y vuelo de cámara.
+- Navegación tipo Blender: gizmo de ejes clicable (Frente, Atrás, Derecha, Izquierda, Superior, Inferior), orbitar, desplazar y zoom, perspectiva/ortográfica (tecla 5), atajos de teclado y cuadrícula con ejes.
+- **Editor de vídeo** integrado (botón «Editor de vídeo» de la cabecera) para crear GIF y vídeo con los modelos; ver más abajo.
+- Geometría **procedural original** (sin archivos de modelos), esquemática y **no a escala**. Uso educativo, no diagnóstico.
+
+## Uso
+
+Abre `index.html` desde un servidor estático (por ejemplo GitHub Pages o `python3 -m http.server`).
+Three.js se carga desde jsDelivr.
+
+## Editor de vídeo
+
+Línea temporal con canales independientes de **cámara 3D, imagen, texto y audio** (puedes añadir varios de cada tipo con «+ Canal»).
+
+- **Cámara 3D:** mueve la vista en el monitor y pulsa «Clave de cámara» (K). Entre claves la cámara se interpola con suavizado. Cada clave guarda también el corte, la estructura resaltada y las capas visibles.
+- **Clips** (imagen, texto, audio): arrastra para mover, tira de los bordes para recortar, S para dividir en el cabezal, Supr para eliminar. Imágenes y audio se pueden soltar sobre la línea temporal.
+- **Ajustes:** duración (hasta 300 s), fps (10-30) y tamaño (de 480×480 a 1280×720, también vertical).
+- **Exportar:** GIF animado (sin audio) o vídeo WebM con audio (MP4 si el navegador lo admite). El GIF se codifica fotograma a fotograma con [gifenc](https://github.com/mattdesl/gifenc) (MIT, desde jsDelivr); el vídeo se graba en tiempo real con `MediaRecorder`, por lo que necesita un equipo con aceleración gráfica para ir fluido.
+- **Atajos:** Espacio reproducir/pausar, K clave de cámara, S dividir, ←/→ fotograma.
+- Al descargar, la página usa la capacidad de descargas de Claude cuando está disponible y, si no (GitHub Pages), un enlace de descarga normal.
+
+## Añadir una estructura
+
+1. Añade una entrada a `CATALOG` (id, nombre, grupo, color, resumen, funciones, datos, punto de enfoque).
+2. Añade una función con el mismo `id` en `BUILD` que construya su geometría en `st.group`.
+   Usa `M(color, {opacity})` para los materiales: así participan en el corte y en el resaltado.
+
+## Modelos externos opcionales
+
+En `MODEL_OVERRIDES` puedes asignar un `.glb` a una estructura, p. ej. `{ nucleo: 'modelos/nucleo.glb' }`.
+El modelo sustituye a la geometría procedural, se centra y escala al foco de la estructura.
+Funciona al servir la página por http(s). **Cada modelo conserva su propia licencia**: si es CC BY, añade la atribución
+a `ATTRIBUTION.md`.
+
+## Licencias
+
+- Código: MIT (ver `LICENSE`).
+- Geometría procedural incluida: MIT, igual que el código.
+- Modelos externos: según su licencia (ver `ATTRIBUTION.md`).
+
+## Aviso
+
+Modelo esquemático para ilustrar conceptos. Proporciones, colores y posiciones son simplificaciones.
