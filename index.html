@@ -178,6 +178,33 @@ body[data-task="escenas"] #edbar #bKey{display:none!important}
 #edSide .mc .plus{opacity:0;transition:opacity .15s}#edSide .mc:hover .plus{opacity:1}
 #edSide .mc:hover .th img{transform:scale(1.35);transition:transform .25s}
 #edSide .mcimp{border-style:dashed}#edSide .mcimp .th{font-size:26px;color:#8fb3ff;background:#1d2533}
+
+/* Celdas */
+#cellTabs{display:flex;align-items:center;gap:4px;padding:5px 8px;background:#1f1f1f;border-bottom:1px solid #151515;overflow-x:auto;white-space:nowrap}
+#cellTabs .ctab{flex:none;background:#2a2a2a;border:1px solid #444;color:#ccc;border-radius:7px;padding:4px 10px;font-size:12px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#cellTabs .ctab b{color:#8fb3ff;margin-right:2px}#cellTabs .ctab small{color:#888;margin-left:4px}
+#cellTabs .ctab.on{background:#27406b;border-color:#6b8ccf;color:#fff}#cellTabs .ctab.on small{color:#c9d6ee}
+#cellTabs .ctab.glob{border-color:#5a6f94}#cellTabs .ctab.add{border-style:dashed;color:#9fb3d4}
+#cellTabs .carr{color:#667;font-size:12px;flex:none}
+.trk.cellrow{height:46px;background:#232a36}
+.trk.cellrow .cblk{position:absolute;top:4px;bottom:4px;border-radius:6px;background:#2f4a78;border:1px solid #6b8ccf;overflow:hidden;cursor:pointer;display:flex;align-items:center;gap:5px;color:#fff;font-size:11px;padding-right:6px;box-sizing:border-box}
+.trk.cellrow .cblk:hover{background:#3a5a90}.trk.cellrow .cblk img{height:100%;aspect-ratio:16/9;object-fit:cover;flex:none;opacity:.85}
+.trk.cellrow .cblk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+#cellBox{margin:6px 6px 10px;display:grid;gap:6px}
+#cellBox .chint{margin:0;font-size:11.5px;color:#9aa4b8;line-height:1.45}
+#cellBox .ccard{display:grid;grid-template-columns:70px minmax(0,1fr);min-width:0;gap:7px;background:#202020;border:1px solid #3a3a3a;border-radius:9px;padding:6px;cursor:default}
+#cellBox .ccard.on{border-color:#6b8ccf;background:#22314a}
+#cellBox .ccard.glob{cursor:pointer;align-items:center}
+#cellBox .cth{position:relative;width:70px;height:40px;border-radius:5px;overflow:hidden;background:#111;display:grid;place-items:center;font-size:18px;cursor:pointer;border:1px solid #444}
+#cellBox .cth img{width:100%;height:100%;object-fit:cover}
+#cellBox .cno{position:absolute;left:3px;top:2px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+#cellBox .cnm{display:grid;gap:4px;min-width:0}#cellBox .cnm small{display:block;color:#8a93a6;font-size:11px}
+#cellBox input,#cellBox select{background:#171717;color:#eee;border:1px solid #4a4a4a;border-radius:5px;padding:3px 6px;font:inherit;font-size:12px;min-width:0;box-sizing:border-box}
+#cellBox .cnm input[type=text]{width:100%}
+#cellBox .cmeta{display:flex;align-items:center;gap:4px;font-size:11px;color:#8a93a6;min-width:0}#cellBox .cmeta input{width:48px;flex:none}#cellBox .cmeta select{flex:1;min-width:0}
+#cellBox .cbt{display:flex;gap:3px;flex-wrap:wrap}#cellBox .cbt button{padding:2px 6px;font-size:11px}
+#cellBox .cnew{border:1px dashed #556;border-radius:9px;padding:7px;display:grid;gap:6px;font-size:12px}
+#cellBox .cnr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px}
 #foot{position:absolute;left:12px;bottom:8px;font-size:11.5px;color:var(--mut);max-width:calc(100% - 320px);pointer-events:none;text-shadow:0 1px 3px #000}
 #hint{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mut);pointer-events:none}
 @media (max-width:820px){
@@ -2455,7 +2482,7 @@ function renderSide(){
 
 // ===================== Interfaz por tareas =====================
 (function(){
-  const TASKS=[['escenas','🎞 Escenas','Planos de cámara con transiciones','1. Coloca la vista en el monitor (o usa «Enfocar» una estructura).<br>2. Pulsa «📸 Añadir vista actual» por cada plano.<br>3. Elige la transición y la duración de cada escena.<br>4. Pulsa «▶ Generar y reproducir».'],
+  const TASKS=[['escenas','🎞 Escenas','Cada escena con su propia línea de tiempo','1. Crea una escena por acción (p. ej. «La señal llega al receptor»).<br>2. Ábrela (pestañas sobre la línea de tiempo) y edítala: cámara, modelos, 🛤 Ruta, texto, audio.<br>3. Elige la transición de entrada de cada escena.<br>4. En «🌐 Vídeo completo» se encadenan; añade música y títulos globales y exporta.'],
     ['componer','🖼 Componer','Colocar modelos y textos en el lienzo','1. Pulsa un modelo para añadirlo.<br>2. Arrástralo en el monitor para colocarlo.<br>3. Pulsa «+ Texto» para rotular y «Exportar…» al final.'],
     ['camara','🎥 Cámara y zoom','Acercar la vista y enfocar estructuras','1. Mueve la vista del monitor (arrastra, rueda).<br>2. Pulsa «◆ Clave de cámara» en cada plano que quieras.<br>3. Mueve el cabezal de tiempo y repite. «Reproducir» para ver.'],
     ['mover','🧬 Mover objetos 3D','Hacer viajar un modelo por una ruta','1. Pulsa «🛤 Ruta» en la barra de abajo.<br>2. Elige el objeto y haz clic en el monitor para marcar el recorrido.<br>3. Clic en un punto para añadir una parada. Pulsa «▶ Ver».<br>Para colocar un objeto a mano, usa la palanca de colores.'],
@@ -2578,7 +2605,7 @@ function renderSide(){
   const _rt=renderTimeline;
   renderTimeline=function(){_rt();const tk=document.body.dataset.task;const simple=(tk==='escenas'||tk==='componer')&&!ED.showAll;
     const rows=[...$('edinner').querySelectorAll('.trk:not(.ruler)')];if(rows.length<ED.tracks.length)return;
-    let hidden=0;ED.tracks.forEach((tr,i)=>{const n=tr.clips?tr.clips.length:(tr.keys?tr.keys.length:1);const hide=simple&&n===0&&tr.type!=='cam';rows[i].classList.toggle('hideEmpty',hide);if(hide)hidden++;});
+    let hidden=0;ED.tracks.forEach((tr,i)=>{const n=tr.clips?tr.clips.length:(tr.keys?tr.keys.length:1);const hide=simple&&n===0&&tr.type!=='cam'&&!/todo el vídeo/.test(tr.name||'');rows[i].classList.toggle('hideEmpty',hide);if(hide)hidden++;});
     const old=$('edtl_note');if(old)old.remove();
     if(hidden||ED.showAll){const n=mk('div','');n.id='edtl_note';n.textContent=ED.showAll?'▴ Ocultar canales vacíos':'▾ '+hidden+' canal'+(hidden>1?'es':'')+' vacío'+(hidden>1?'s':'')+' oculto'+(hidden>1?'s':'')+' · mostrar';
       n.addEventListener('click',()=>{ED.showAll=!ED.showAll;renderTimeline();});$('edinner').appendChild(n);}
@@ -2777,6 +2804,148 @@ function renderSide(){
     const emp=mk('div','mgh','Ningún modelo coincide');emp.style.display='none';g.appendChild(emp);
     si.addEventListener('input',()=>{q=si.value;apply();});apply();};
   try{renderSide();}catch(e){}
+})();
+
+
+// ===================== Celdas: cada escena con su propia línea de tiempo + vídeo completo =====================
+(function(){
+  const TRANS=[['corte','Corte'],['suave','Viaje de cámara'],['negro','Fundido a negro'],['blanco','Fundido a blanco'],['zoom','Zoom de entrada']];
+  const MOVS=[['quieta','Cámara quieta'],['acercar','Acercamiento lento'],['girar','Giro lento']];
+  const HOMEDIR=V(0,5,30).normalize();
+  const cl=o=>JSON.parse(JSON.stringify(o));
+  const emptyTracks=()=>[{id:uid(),type:'img',name:'Imagen',mute:false,clips:[]},{id:uid(),type:'txt',name:'Texto',mute:false,clips:[]},{id:uid(),type:'aud',name:'Audio',mute:false,clips:[]}];
+  if(!ED.cells){ED.cells=[{id:uid(),name:'Escena 1',dur:ED.dur,tracks:ED.tracks,trans:'corte',td:1,thumb:''}];
+    ED.globalTracks=[{id:uid(),type:'aud',name:'Música (todo el vídeo)',mute:false,clips:[]},{id:uid(),type:'txt',name:'Títulos (todo el vídeo)',mute:false,clips:[]}];ED.view=ED.cells[0].id;}
+  const cellOf=id=>ED.cells.find(c=>c.id===id);
+  const isG=()=>ED.view==='global';
+  function shot(){try{renderer.render(scene,camera);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d').drawImage(renderer.domElement,0,0,160,90);return c.toDataURL('image/jpeg',0.7);}catch(e){return '';}}
+  function poseFor(sid){const cap=capturePose();
+    if(!sid||!STRUCTS[sid])return Object.assign({},cap,{pos:HOME.pos.toArray(),tgt:HOME.tgt.toArray(),ortho:false,zoom:1,sel:null});
+    const f=STRUCTS[sid].focus,an=ANCHOR[sid];world.updateMatrixWorld(true);
+    const spread=f.d>=18&&an,c=world.localToWorld(spread?V(an[0],an[1],an[2]):V(f.c[0],f.c[1],f.c[2]));
+    const p=c.clone().add(HOMEDIR.clone().multiplyScalar(spread?9:Math.min(f.d*1.35,24)));
+    return Object.assign({},cap,{pos:p.toArray(),tgt:c.toArray(),ortho:false,zoom:1,sel:sid});}
+  function far(P,k){const q=cl(P),t=V(...P.tgt),d=V(...P.pos).sub(t).multiplyScalar(k);q.pos=t.add(d).toArray();return q;}
+  function orbit(P,deg){const q=cl(P),t=V(...P.tgt),d=V(...P.pos).sub(t).applyAxisAngle(V(0,1,0),deg*Math.PI/180);q.pos=t.clone().add(d).toArray();return q;}
+  const sortK=a=>a.slice().sort((x,y)=>x.t-y.t);
+  const PF=['id','t','pos','tgt','ortho','zoom','cut','cutOn','sel','hid','salto'];
+  const camPose=k=>{const o={};PF.forEach(f=>{if(k[f]!==undefined)o[f]=cl(k[f]);});return o;};
+  // ---- proxys: el vídeo completo muestra los elementos de cada celda desplazados en el tiempo; editar aquí edita la celda ----
+  let LB=[];
+  function px(src,O,over,srcTr){LB.push([src,srcTr]);return new Proxy(src,{
+    get(t,p){if(p==='__src')return t;if(p==='__trk')return srcTr;if(over&&p in over)return over[p];if(p==='t'&&typeof t.t==='number')return t.t+O;if(p==='start'&&typeof t.start==='number')return t.start+O;return t[p];},
+    set(t,p,v){if(over&&p in over)delete over[p];if(p==='t')t.t=v-O;else if(p==='start')t.start=v-O;else t[p]=v;return true;}});}
+  function cellAt(T){let O=0;for(const c of ED.cells){if(T<O+c.dur||c===ED.cells[ED.cells.length-1])return{c,O};O+=c.dur;}return{c:ED.cells[0],O:0};}
+  function reconcile(){if(!isG())return;
+    const present=new Set();const comp=ED.tracks.filter(t=>t._comp);
+    comp.forEach(T=>{(T.keys||T.clips||[]).forEach(it=>{if(it.__src){present.add(it.__src);return;}if(it._gen)return;
+      const time=T.keys?it.t:it.start,{c,O}=cellAt(time);const plain=Object.assign({},it);
+      let dst;if(T.type==='cam')dst=c.tracks.find(x=>x.type==='cam')||(c.tracks.unshift({id:uid(),type:'cam',name:'Cámara 3D',mute:false,keys:[]}),c.tracks[0]);
+      else if(T.type==='act'){dst=c.tracks.find(x=>x.type==='act'&&x.target===T.target);if(!dst){dst={id:uid(),type:'act',name:T.name,mute:false,keys:[],target:T.target};c.tracks.push(dst);}}
+      else{dst=c.tracks.find(x=>x.type===T.type&&x.name===T.name)||c.tracks.find(x=>x.type===T.type);if(!dst){dst={id:uid(),type:T.type,name:T.name,mute:false,clips:[]};c.tracks.push(dst);}}
+      if(T.keys){plain.t=time-O;dst.keys.push(plain);}else{plain.start=time-O;dst.clips.push(plain);}});});
+    LB.forEach(([src,tr])=>{if(present.has(src))return;const arr=tr.keys||tr.clips;const i=arr?arr.indexOf(src):-1;if(i>=0)arr.splice(i,1);});
+    ED.globalTracks=ED.tracks.filter(t=>!t._comp);}
+  function build(){LB=[];const comp=[],byK={};
+    const getT=(type,name,extra)=>{const k=type+'|'+name;if(!byK[k]){byK[k]=Object.assign({id:'g_'+k,type,name,mute:false,_comp:true},extra||{});if(type==='cam'||type==='act')byK[k].keys=[];else byK[k].clips=[];comp.push(byK[k]);}return byK[k];};
+    const cam=getT('cam','Cámara 3D');
+    const rest={};ED.cells.forEach(c=>c.tracks.forEach(t=>{if(t.type==='act'&&t.keys&&t.keys.length&&!rest[t.target])rest[t.target]=sortK(t.keys)[0];}));
+    let O=0,prevLast=null;
+    ED.cells.forEach((c,i)=>{const D=Math.max(0.5,c.dur||1),tr=i===0?(c.trans==='negro'||c.trans==='blanco'?c.trans:'corte'):(c.trans||'corte'),d=Math.min(c.td||1,D*0.5);
+      const ct=c.tracks.find(t=>t.type==='cam'),ks=ct?sortK(ct.keys):[];
+      ks.forEach((k,j)=>{const over={};if(j===0&&i>0){if(tr==='suave'||tr==='zoom')over.t=O+Math.max(k.t,d);else over.salto=true;}cam.keys.push(px(k,O,over,ct));});
+      if(ks.length&&i>0){const f=ks[0];
+        if(tr==='suave'&&prevLast)cam.keys.push(Object.assign(camPose(prevLast),{id:uid(),t:O,_gen:true,salto:false}));
+        else if(tr==='zoom')cam.keys.push(Object.assign(camPose(far(f,2.4)),{id:uid(),t:O,_gen:true,salto:true}));
+        else if(f.t>0.001)cam.keys.push(Object.assign(camPose(f),{id:uid(),t:O,_gen:true,salto:true}));}
+      if(ks.length)prevLast=ks[ks.length-1];
+      if(tr==='negro'||tr==='blanco'){const S=getT('shp','Transiciones');S.clips.push(mkShp(i===0?0:Math.max(0,O-d/2),i===0?d:d,{kind:'rect',x:50,y:50,w:104,h:104,color:tr==='negro'?'#000000':'#ffffff',fill:100,lw:0,fadeIn:i===0?0:d/2,fadeOut:i===0?d:d/2,_gen:true}));}
+      Object.keys(rest).forEach(tg=>{const st=STRUCTS[tg];const A=getT('act','▶ '+(st?st.nombre:tg),{target:tg});const at=c.tracks.find(t=>t.type==='act'&&t.target===tg&&t.keys&&t.keys.length);
+        if(at){const aks=sortK(at.keys);aks.forEach((k,j)=>A.keys.push(px(k,O,j===aks.length-1&&i<ED.cells.length-1?{mode:'salto'}:null,at)));if(i>0&&aks[0].t>0.001)A.keys.push(Object.assign(cl(aks[0]),{id:uid(),t:O,mode:'salto',_gen:true}));}
+        else A.keys.push(Object.assign(cl(rest[tg]),{id:uid(),t:O,mode:'salto',_gen:true}));});
+      c.tracks.forEach(t=>{if(!t.clips)return;const G=getT(t.type,t.name);t.clips.forEach(x=>G.clips.push(px(x,O,null,t)));});
+      O+=D;});
+    comp.forEach(T=>{if(T.keys)T.keys.sort((a,b)=>a.t-b.t);});
+    ED.tracks=[cam].concat(ED.globalTracks,comp.filter(t=>t!==cam));ED.dur=Math.max(1,Math.round(O*100)/100);}
+  function restActors(c){const rest={};ED.cells.forEach(cc=>cc.tracks.forEach(t=>{if(t.type==='act'&&t.keys&&t.keys.length&&!rest[t.target])rest[t.target]=sortK(t.keys)[0];}));
+    Object.keys(rest).forEach(tg=>{if(c.tracks.some(t=>t.type==='act'&&t.target===tg&&t.keys&&t.keys.length))return;const st=STRUCTS[tg];if(!st||!st.wrap)return;AF.forEach(k=>{if(rest[tg][k]!=null)st.ed[k]=rest[tg][k];});applyTransform(st,true);if(st._opL!==st.ed.op)applyOpacity(st);});}
+  function syncOut(){if(isG()){reconcile();return;}const c=cellOf(ED.view);if(!c)return;c.tracks=ED.tracks;c.dur=ED.dur;c.thumb=shot();}
+  function refresh(){$('edDur').value=ED.dur;$('edDur').disabled=isG();$('edDur').title=isG()?'En el vídeo completo la duración es la suma de las escenas':'';ED.sel=null;ED.multi=[];ED.needApply=true;try{renderTimeline();renderInspector();renderSide();}catch(e){}tabs();}
+  function openCell(id,tl){try{pause();}catch(e){}const off=isG()?offsetOf(id):0;syncOut();const c=cellOf(id);if(!c)return;ED.view=id;ED.tracks=c.tracks;ED.dur=c.dur;ED.t=clampN(tl!=null?tl:0,0,ED.dur);restActors(c);refresh();}
+  function offsetOf(id){let O=0;for(const c of ED.cells){if(c.id===id)return O;O+=c.dur;}return 0;}
+  function openGlobal(tg){try{pause();}catch(e){}const from=isG()?null:ED.view,tl=ED.t;syncOut();ED.view='global';build();ED.t=clampN(tg!=null?tg:(from?offsetOf(from)+tl:0),0,ED.dur);refresh();}
+  function rebuildIfGlobal(){if(isG()){reconcile();build();ED.t=clampN(ED.t,0,ED.dur);refresh();}else{tabs();try{renderSide();}catch(e){}}}
+  function newCell(opt){opt=opt||{};syncOut();const dur=opt.dur||5,P=opt.pose||capturePose();
+    const cam={id:uid(),type:'cam',name:'Cámara 3D',mute:false,keys:[Object.assign(camPose(P),{id:uid(),t:0})]};
+    if(opt.mov==='acercar')cam.keys.push(Object.assign(camPose(far(P,0.7)),{id:uid(),t:dur}));else if(opt.mov==='girar')cam.keys.push(Object.assign(camPose(orbit(P,35)),{id:uid(),t:dur}));
+    const c={id:uid(),name:opt.name||('Escena '+(ED.cells.length+1)),dur,trans:ED.cells.length?'suave':'corte',td:1,tracks:[cam].concat(emptyTracks()),thumb:''};
+    const at=isG()?ED.cells.length:ED.cells.indexOf(cellOf(ED.view))+1;ED.cells.splice(at,0,c);ED.view='__none';openCell(c.id,0);c.thumb=shot();tabs();try{renderSide();}catch(e){}return c;}
+  function dupCell(c){syncOut();const n={id:uid(),name:c.name+' (copia)',dur:c.dur,trans:c.trans,td:c.td,thumb:c.thumb,tracks:c.tracks.map(t=>{const o=Object.assign({},t,{id:uid()});if(t.keys)o.keys=t.keys.map(k=>Object.assign(cl(k),{id:uid()}));if(t.clips)o.clips=t.clips.map(x=>Object.assign({},x,{id:uid()}));if(t.route)o.route=cl(t.route);return o;})};
+    ED.cells.splice(ED.cells.indexOf(c)+1,0,n);rebuildIfGlobal();}
+  function delCell(c){if(ED.cells.length<2){mt('El vídeo necesita al menos una escena');return;}syncOut();const i=ED.cells.indexOf(c);ED.cells.splice(i,1);if(ED.view===c.id){ED.view='__none';openCell(ED.cells[Math.max(0,i-1)].id);}else rebuildIfGlobal();}
+  function move(c,d){syncOut();const a=ED.cells,i=a.indexOf(c),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];rebuildIfGlobal();}
+  // ---- pestañas sobre la línea de tiempo ----
+  const strip=mk('div','');strip.id='cellTabs';$('ed').insertBefore(strip,$('edbar'));
+  function tabs(){strip.innerHTML='';
+    const g=mk('button','ctab glob'+(isG()?' on':''),'🌐 Vídeo completo <small>'+ED.cells.reduce((s,c)=>s+(c.id===ED.view?ED.dur:c.dur),0).toFixed(1)+' s</small>');g.title='Todas las escenas encadenadas + pistas globales (música, títulos)';g.addEventListener('click',()=>{if(!isG())openGlobal();});strip.appendChild(g);
+    ED.cells.forEach((c,i)=>{if(i>0||true){const tr=mk('span','carr',i===0?'':(TRANS.find(x=>x[0]===c.trans)||['',''])[1]==='Corte'?'│':'⟶');tr.title=i?('Entrada: '+(TRANS.find(x=>x[0]===c.trans)||['','Corte'])[1]):'';if(i)strip.appendChild(tr);}
+      const b=mk('button','ctab'+(ED.view===c.id?' on':''));b.innerHTML='<b>'+(i+1)+'</b> '+String(c.name).replace(/</g,'&lt;')+' <small>'+(c.id===ED.view?ED.dur:c.dur).toFixed(1)+' s</small>';b.title='Abrir la escena «'+c.name+'» con su propia línea de tiempo';
+      b.addEventListener('click',()=>{if(ED.view!==c.id)openCell(c.id);});strip.appendChild(b);});
+    const a=mk('button','ctab add','＋ Escena');a.title='Nueva escena con la vista actual';a.addEventListener('click',()=>newCell());strip.appendChild(a);
+    if(ED.on)layoutMonitor();}
+  // ---- fila «Escenas» en la línea de tiempo del vídeo completo ----
+  const _rt=renderTimeline;
+  renderTimeline=function(){_rt();if(!isG())return;const inner=$('edinner'),ru=inner.querySelector('.trk.ruler');if(!ru)return;
+    const row=mk('div','trk cellrow'),h=mk('div','th','<span class="ti" style="background:#8fb3ff"></span><span class="nm">Escenas</span>'),lane=mk('div','tl');lane.style.width=(Math.ceil(ED.dur*ED.pps)+120)+'px';
+    let O=0;ED.cells.forEach((c,i)=>{const b=mk('div','cblk');b.style.left=(O*ED.pps)+'px';b.style.width=Math.max(8,c.dur*ED.pps-2)+'px';b.innerHTML=(c.thumb?'<img src="'+c.thumb+'">':'')+'<span>'+(i+1)+' · '+String(c.name).replace(/</g,'&lt;')+'</span>';b.title='Doble clic: abrir «'+c.name+'»';
+      const o0=O;b.addEventListener('dblclick',()=>openCell(c.id,0));b.addEventListener('click',()=>{seek(o0);});lane.appendChild(b);O+=c.dur;});
+    row.append(h,lane);ru.after(row);};
+  // en el vídeo completo, «+ Texto», «+ Audio»… van a las pistas globales
+  const _tf=trackFor;
+  trackFor=function(type,name){if(!isG())return _tf(type,name);const s=getSel();if(s&&s.tr.type===type&&!s.tr._comp)return s.tr;return ED.tracks.find(t=>t.type===type&&!t._comp)||newTrack(type,name+' (todo el vídeo)');};
+  // guardar / abrir proyecto con escenas
+  const _pj=projectJSON;
+  projectJSON=function(){syncOut();const keep=ED.tracks,keepD=ED.dur;const warn=[];
+    const cells=ED.cells.map(c=>{ED.tracks=c.tracks;const r=_pj();warn.push(...r.warn);return{id:c.id,name:c.name,dur:c.dur,trans:c.trans,td:c.td,thumb:c.thumb,tracks:r.json.tracks};});
+    ED.tracks=ED.globalTracks;const r=_pj();ED.tracks=keep;ED.dur=keepD;r.json.cells=cells;r.json.view=ED.view;r.json.tracks=r.json.tracks;r.warn=[...new Set(warn.concat(r.warn))];if(isG()){build();}return r;};
+  async function deser(ts){const out=[];for(const t of ts||[]){const tr={id:t.id||uid(),type:t.type,name:t.name,mute:t.mute};if(t.target)tr.target=t.target;if(t.route)tr.route=t.route;if(t.keys)tr.keys=t.keys;
+    if(t.clips){tr.clips=[];for(const c of t.clips){const cc=Object.assign({},c);delete cc.data;if(t.type==='img'){const im=new Image();im.src=c.data;try{await im.decode();}catch(_){}cc.el=im;}tr.clips.push(cc);}}out.push(tr);}return out;}
+  const _op=openProject;
+  openProject=async function(file){const txt=await file.text();let d=null;try{d=JSON.parse(txt);}catch(e){}
+    await _op(new File([txt],file.name||'p.json'));if(!d||d.app!=='SVGlab3D')return;
+    if(d.cells&&d.cells.length){ED.globalTracks=ED.tracks;ED.cells=[];for(const c of d.cells)ED.cells.push({id:c.id,name:c.name,dur:c.dur,trans:c.trans,td:c.td||1,thumb:c.thumb||'',tracks:await deser(c.tracks)});}
+    else{ED.cells=[{id:uid(),name:'Escena 1',dur:ED.dur,tracks:ED.tracks,trans:'corte',td:1,thumb:''}];ED.globalTracks=[];}
+    ED.view='__none';if(d.view==='global')openGlobal(0);else openCell((cellOf(d.view)||ED.cells[0]).id,0);};
+  // la herramienta de ruta trabaja dentro de una escena
+  setInterval(()=>{if(isG()&&window.__rtool&&window.__rtool.RT.on){window.__rtool.toggle(false);mt('Abre una escena (pestaña de arriba) para trazar rutas');}},300);
+  // ---- panel izquierdo (modo «Escenas») ----
+  const sel=(opts,val,cb)=>{const e=document.createElement('select');opts.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;e.appendChild(o);});e.value=val;e.addEventListener('change',()=>cb(e.value));return e;};
+  const _rs=renderSide;
+  renderSide=function(){_rs();const box=$('edSide');if(!box)return;['scBox','storyBox','cellBox'].forEach(i=>{const o=$(i);if(o)o.remove();});
+    const w=mk('div','');w.id='cellBox';
+    const g=mk('div','ccard glob'+(isG()?' on':''),'<div class="cth">🌐</div><div class="cnm"><b>Vídeo completo</b><small>'+ED.cells.length+' escenas · '+ED.cells.reduce((s,c)=>s+(c.id===ED.view?ED.dur:c.dur),0).toFixed(1)+' s</small></div>');g.addEventListener('click',()=>{if(!isG())openGlobal();});w.appendChild(g);
+    ED.cells.forEach((c,i)=>{const k=mk('div','ccard'+(ED.view===c.id?' on':''));
+      const th=mk('div','cth');if(c.thumb){const im=new Image();im.src=c.thumb;th.appendChild(im);}th.appendChild(mk('span','cno',String(i+1)));th.title='Abrir esta escena';th.addEventListener('click',()=>openCell(c.id));
+      const nm=mk('div','cnm');const ni=document.createElement('input');ni.type='text';ni.value=c.name;ni.placeholder='Ej.: La señal llega al receptor';ni.addEventListener('change',()=>{c.name=ni.value||('Escena '+(i+1));tabs();if(isG())renderTimeline();});nm.appendChild(ni);
+      const meta=mk('div','cmeta');
+      const du=document.createElement('input');du.type='number';du.min=0.5;du.max=120;du.step=0.5;du.value=(c.id===ED.view?ED.dur:c.dur);du.title='Duración de la escena (s)';du.addEventListener('change',()=>{const v=Math.max(0.5,Math.min(120,parseFloat(du.value)||5));du.value=v;if(c.id===ED.view){ED.dur=v;$('edDur').value=v;renderTimeline();}c.dur=v;rebuildIfGlobal();});
+      meta.append(du,mk('span','',' s'));
+      if(i>0){const ts=sel(TRANS,c.trans||'corte',v=>{c.trans=v;rebuildIfGlobal();});ts.title='Transición de entrada desde la escena anterior';meta.appendChild(ts);}
+      else{const ts=sel([['corte','Inicio directo'],['negro','Desde negro'],['blanco','Desde blanco']],c.trans==='negro'||c.trans==='blanco'?c.trans:'corte',v=>{c.trans=v;rebuildIfGlobal();});ts.title='Cómo empieza el vídeo';meta.appendChild(ts);}
+      nm.appendChild(meta);
+      const bt=mk('div','cbt');const B=(t,ti,fn)=>{const x=mk('button','',t);x.title=ti;x.addEventListener('click',e=>{e.stopPropagation();fn();});bt.appendChild(x);};
+      B('Abrir','Editar esta escena en su línea de tiempo',()=>openCell(c.id));B('⧉','Duplicar',()=>dupCell(c));B('↑','Subir',()=>move(c,-1));B('↓','Bajar',()=>move(c,1));B('✕','Eliminar escena',()=>delCell(c));
+      nm.appendChild(bt);k.append(th,nm);w.appendChild(k);});
+    const nb=mk('div','cnew');nb.appendChild(mk('b','','＋ Nueva escena'));
+    const r=mk('div','cnr');const from=sel([['_view','Con la vista actual'],['_all','Célula completa']].concat(CATALOG.filter(d=>STRUCTS[d.id]&&STRUCTS[d.id].visible&&!d.lib).map(d=>[d.id,'Enfocar: '+d.nombre])),'_view',()=>{});
+    const mv=sel(MOVS,'quieta',()=>{});const add=mk('button','pri','Crear');
+    add.addEventListener('click',()=>{const v=from.value,P=v==='_view'?capturePose():poseFor(v==='_all'?null:v);newCell({pose:P,mov:mv.value,name:v==='_view'||v==='_all'?null:nameOf(v)});});
+    r.append(from,mv,add);nb.appendChild(r);w.appendChild(nb);
+    if(isG())w.appendChild(mk('p','chint','En el vídeo completo: arrastra música a «Música (todo el vídeo)» y usa «+ Texto» para títulos globales. Doble clic en un bloque de la fila «Escenas» para abrir esa escena.'));
+    const anchor=$('tasksHelp')||$('tasks');if(anchor)anchor.parentNode.insertBefore(w,anchor.nextSibling);else box.insertBefore(w,box.firstChild);
+    w.style.display=(document.body.dataset.task==='escenas'||document.body.dataset.task==='todo')?'':'none';};
+  window.__cells={openCell,openGlobal,newCell,dupCell,delCell,build,reconcile,syncOut,pj:()=>projectJSON(),op:f=>openProject(f)};
+  tabs();try{renderSide();}catch(e){}
 })();
 
 new ResizeObserver(resize).observe(view);resize();requestAnimationFrame(frame);

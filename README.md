@@ -124,9 +124,6 @@ El editor pregunta **«¿Qué quieres hacer?»** y solo muestra las herramientas
 ## UX compacta
 Los modos de trabajo del editor son una fila de 5 botones (Escenas, Lienzo, Cámara, Mover, Todo). La ayuda «¿Cómo se usa?» se pliega y recuerda si ya se leyó. En Escenas y Lienzo la línea de tiempo oculta los canales vacíos (se pueden mostrar con un clic).
 
-## Escenas con transiciones
-Modo por defecto del editor. Cada escena es un plano de cámara: «📸 Añadir vista actual» o «＋ Escena de…» (encuadra una estructura). Por escena: duración, **entrada** (viaje suave, corte, fundido a negro, fundido a blanco, zoom de entrada, órbita, barrido lateral) y **movimiento durante** (quieta, acercamiento lento, giro lento). «▶ Generar y reproducir» crea las claves de cámara y los fundidos. Las escenas se guardan en el proyecto.
-
 ## Herramienta de ruta (🛤 Ruta)
 Botón en la barra del editor. Se elige el objeto y se hace clic en el monitor para marcar puntos sobre un plano horizontal (altura ajustable). Clic sobre un punto = parada de 1, 2 o 3 s. Velocidad, dirección (ida, vuelta, ida y vuelta), repeticiones, ritmo y orientación. El movimiento se regenera con cada cambio. Alt + arrastrar gira la vista; Esc cierra.
 
@@ -135,3 +132,6 @@ Formatos: PDB, PQR, mmCIF, SDF/MOL, MOL2, XYZ, GLB/GLTF, OBJ, STL, PLY y DAE (Co
 
 ## Galería de modelos
 Buscador, filtros por grupo, nombres completos y tarjeta «Importar modelo…».
+
+## Escenas como celdas
+Cada escena es una acción con su **propia línea de tiempo** (cámara, modelos, rutas, texto, imagen, audio). Las pestañas sobre la línea de tiempo abren cada escena o el **🌐 Vídeo completo**, que las encadena en orden con su transición de entrada (corte, viaje de cámara, fundido a negro o a blanco, zoom de entrada) y añade pistas globales («Música» y «Títulos (todo el vídeo)»). Lo que se edita en el vídeo completo se guarda en la escena a la que pertenece. Las escenas se pueden crear (con la vista actual o enfocando una estructura, con cámara quieta, acercamiento o giro), duplicar, reordenar y eliminar. Un objeto que no se anima en una escena vuelve a su posición inicial. Exportar desde una escena exporta solo esa escena; desde el vídeo completo, todo.
