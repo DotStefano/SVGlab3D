@@ -858,10 +858,10 @@ function mkAud(start,buf,name){return{id:uid(),start,dur:buf.duration,offset:0,b
   c.keys.push({id:uid(),t:0,...poseOf([0,5,30],[0,0,0])},{id:uid(),t:10,...poseOf([0,5,30],[0,0,0])});ED.dur=10;
   newTrack('img','Imagen');
   const t=newTrack('txt','Texto');
-  t.clips.push(mkText(0.3,2.4,'Célula animal',{y:10,size:8}));
-  const lp=newTrack('lup','Lupas');lp.clips.push(mkLup(1.0,4.4,'nucleo',{cx:76,cy:34,mag:3,mode:'burbuja'}),mkLup(5.6,4.0,'golgi',{cx:24,cy:34,mag:3,mode:'camara'}));
+  t.clips.push(mkText(0.3,2.4,'Célula animal',{y:10,size:8,demo:true}));
+  const lp=newTrack('lup','Lupas');lp.clips.push(mkLup(1.0,4.4,'nucleo',{cx:76,cy:34,mag:3,mode:'burbuja',demo:true}),mkLup(5.6,4.0,'golgi',{cx:24,cy:34,mag:3,mode:'camara',demo:true}));
   const cl=newTrack('cal','Llamadas');
-  cl.clips.push(mkCal(3.0,2.0,'nucleo','Núcleo: contiene el ADN',{dx:-18,dy:-20}),mkCal(7.2,2.0,'golgi','Aparato de Golgi: modifica y empaqueta proteínas',{dx:-20,dy:20}));
+  cl.clips.push(mkCal(3.0,2.0,'nucleo','Núcleo: contiene el ADN',{dx:-18,dy:-20,demo:true}),mkCal(7.2,2.0,'golgi','Aparato de Golgi: modifica y empaqueta proteínas',{dx:-20,dy:20,demo:true}));
   newTrack('aud','Audio');
 })();
 
@@ -1215,8 +1215,8 @@ function paintBg(g,w,h){const T=TH(),gr=g.createLinearGradient(0,0,0,h);gr.addCo
 function layoutMonitor(){
   const edh=$('ed').offsetHeight,aw=view.clientWidth-16,ah=Math.max(120,view.clientHeight-edh-16);
   const s=Math.min(aw/ED.w,ah/ED.h),cw=Math.floor(ED.w*s),ch=Math.floor(ED.h*s),l=Math.floor((view.clientWidth-cw)/2),tp=Math.floor((view.clientHeight-edh-ch)/2);
-  renderer.setPixelRatio(1);renderer.setSize(ED.w,ED.h,false);setAspect(ED.w/ED.h);LOC.dirty=true;
-  ovl.width=ED.w;ovl.height=ED.h;
+  const cvs=renderer.domElement;if(renderer.getPixelRatio()!==1||cvs.width!==ED.w||cvs.height!==ED.h){renderer.setPixelRatio(1);renderer.setSize(ED.w,ED.h,false);LOC.dirty=true;}setAspect(ED.w/ED.h);
+  if(ovl.width!==ED.w||ovl.height!==ED.h){ovl.width=ED.w;ovl.height=ED.h;}
   renderer.domElement.style.background='linear-gradient('+TH().bg0+','+TH().bg1+')';
   [renderer.domElement,ovl].forEach(c=>{c.style.position='absolute';c.style.width=cw+'px';c.style.height=ch+'px';c.style.left=l+'px';c.style.top=tp+'px';});
 }
@@ -1242,7 +1242,7 @@ function makeThumb(st,png){
   const url=png?renderer.domElement.toDataURL('image/png'):renderer.domElement.toDataURL('image/jpeg',0.85);
   renderer.setClearColor(0,0);
   Object.values(STRUCTS).forEach((x,i)=>{x.group.visible=sv.vis[i];});window.__noG3=false;overlay.visible=sv.ov;persp.position.copy(sv.pos);persp.quaternion.copy(sv.q);persp.zoom=sv.zoom;
-  renderer.setPixelRatio(sv.pr);scene.fog.color.setHex(sv.fogc);resize();
+  renderer.setPixelRatio(sv.pr);scene.fog.color.setHex(sv.fogc);resize();if(ED.on)ED.needApply=true;
   GAL.thumbs[key]=url;return url;}
 let _galAll=null;function galItems(){if(!_galAll)_galAll={id:null,nombre:'Célula animal completa',grupo:'Todos',color:0x4772b3,resumen:'Vista general en corte con todas las estructuras: membrana, núcleo, endomembranas, orgánulos y citoesqueleto.'};
   return [_galAll].concat(CATALOG);}
@@ -2420,12 +2420,14 @@ function renderSide(){
   const HOMEDIR=V(0,5,30).normalize();
   function poseFor(sid){const cap=capturePose();
     if(!sid||!STRUCTS[sid])return Object.assign({},cap,{pos:HOME.pos.toArray(),tgt:HOME.tgt.toArray(),ortho:false,zoom:1,sel:null,hid:[]});
-    const f=STRUCTS[sid].focus;world.updateMatrixWorld(true);const c=world.localToWorld(V(f.c[0],f.c[1],f.c[2]));
-    const p=c.clone().add(HOMEDIR.clone().multiplyScalar(f.d*1.45));
+    const f=STRUCTS[sid].focus,an=ANCHOR[sid];world.updateMatrixWorld(true);
+    // estructuras repartidas por toda la célula (mitocondrias, ribosomas…): ir a un ejemplar, no alejarse
+    const spread=f.d>=18&&an,c=world.localToWorld(spread?V(an[0],an[1],an[2]):V(f.c[0],f.c[1],f.c[2]));
+    const p=c.clone().add(HOMEDIR.clone().multiplyScalar(spread?9:Math.min(f.d*1.35,24)));
     return Object.assign({},cap,{pos:p.toArray(),tgt:c.toArray(),ortho:false,zoom:1,sel:sid,hid:[]});}
   function generate(){const sc=story().filter(x=>x.dur>0);if(!sc.length){mt('Añade al menos una escena');return;}
     const cam=camTrack(),txt=trackFor('txt','Texto'),cal=trackFor('cal','Llamadas');
-    [txt,cal].forEach(tr=>{tr.clips=tr.clips.filter(c=>!c.gen);});
+    ED.tracks.forEach(tr=>{if(tr.clips)tr.clips=tr.clips.filter(c=>!c.gen&&!c.demo);});
     cam.keys=[];let t=0;
     sc.forEach((x,i)=>{const pose=poseFor(x.sid),start=q05(t),dur=Math.max(1,x.dur),hold=q05(start+dur);
       const arrive=q05(start+(x.move==='corte'?0:Math.min(2,dur*0.45)));
@@ -2436,7 +2438,7 @@ function renderSide(){
         cam.keys.push(Object.assign({id:uid(),t:Math.max(arrive,i===0?0:q05(start+0.05))},pose));}
       if(i<sc.length-1)cam.keys.push(Object.assign({id:uid(),t:hold},pose));
       // pie de texto (como los subtítulos del vídeo de referencia)
-      if(x.title)txt.clips.push(mkText(q05(start+0.2),Math.max(0.5,dur-0.4),x.title,{x:50,y:90,size:4.4,bold:false,outline:false,box:false,fadeIn:0.7,fadeOut:0.7,gen:true}));
+      if(x.title)txt.clips.push(mkText(q05(start+0.2),Math.max(0.5,dur-0.4),x.title,{x:50,y:90,size:4.4,bold:false,outline:true,box:false,fadeIn:0.7,fadeOut:0.7,gen:true}));
       if(x.tag&&x.sid&&STRUCTS[x.sid])cal.clips.push(mkCal(q05(start+Math.min(1.8,dur*0.4)),Math.max(0.5,dur-Math.min(1.8,dur*0.4)-0.3),x.sid,x.tag,{gen:true}));
       t+=dur;});
     // quitar claves duplicadas en el mismo instante
